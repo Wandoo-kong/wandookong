@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>완두콩 게임 · 설치 없이 바로 하는 브라우저 게임</title>
+<meta name="description" content="한 사람이 만드는 작은 브라우저 게임 모음. 폰과 컴퓨터에서 설치 없이 바로 하고, 게임패드도 쓸 수 있어요.">
+<meta name="theme-color" content="#0B0D11">
+<meta property="og:type" content="website">
+<meta property="og:title" content="완두콩 게임">
+<meta property="og:description" content="설치 없이 바로 하는 브라우저 게임 모음">
+<meta property="og:image" content="https://www.wandookong.com/img/udeumji_hero.webp">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800;900&family=Space+Grotesk:wght@500;600&display=swap">
+<style>
+/* 레이아웃: 게임 그림이 화면을 채우는 극장형 첫 화면(신작 5개 넘김) → 신작 가로 줄 → 장르 탭 + 4열 게임 판 → 패드 띠 → 소식. 한 가지 어두운 무대 색으로만 가요 */
+:root{
+  --bg:#0B0D11; --panel:#14171D; --panel2:#1B1F27; --line:rgba(255,255,255,.09);
+  --ink:#F4F2EC; --muted:#A3A8B2; --dim:#6E7480;
+  --pea:#B9DD8A; --gold:#F1C878;
+  --sans:"Gothic A1","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --label:"Space Grotesk","Gothic A1",system-ui,sans-serif;
+  --r:14px; color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{background:var(--bg)}
+body{color:var(--ink);font:400 15px/1.65 var(--sans);margin:0;-webkit-font-smoothing:antialiased;word-break:keep-all;overflow-wrap:anywhere}
+a{color:inherit;text-decoration:none}
+img{display:block}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px;border-radius:6px}
+
+/* 머리 */
+header.top{position:fixed;top:0;left:0;right:0;z-index:30;padding-top:env(safe-area-inset-top,0px);transition:background .3s,border-color .3s;border-bottom:1px solid transparent}
+header.top.solid{background:rgba(11,13,17,.86);backdrop-filter:blur(14px);border-color:var(--line)}
+header.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
+.logo{display:flex;align-items:center;gap:10px}
+.logo svg{width:34px;height:18px}
+.logo b{font:900 20px/1 var(--sans);letter-spacing:-.02em}
+.logo small{font:600 10px/1 var(--label);letter-spacing:.28em;color:var(--muted);margin-left:2px}
+nav.main{display:flex;gap:22px}
+nav.main a{font:500 14px/1 var(--sans);color:var(--muted);padding:6px 0;border-bottom:2px solid transparent}
+nav.main a:hover{color:var(--ink)}
+nav.main a.on{color:var(--ink);border-color:var(--pea)}
+.hdr-r{margin-left:auto;display:flex;align-items:center;gap:10px}
+.pill{font:600 12px/1 var(--label);letter-spacing:.06em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:8px 12px}
+
+/* 극장형 첫 화면 */
+.stage{position:relative;height:clamp(520px,58vw,720px);overflow:hidden;isolation:isolate}
+.stage .bg{position:absolute;inset:0;z-index:-2}
+.stage .bg img{width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:opacity .9s ease,transform 8s linear;opacity:0;position:absolute;inset:0}
+.stage .bg img.on{opacity:1;transform:scale(1)}
+.stage::after{content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,rgba(11,13,17,.92) 0%,rgba(11,13,17,.6) 38%,rgba(11,13,17,0) 70%),
+             linear-gradient(0deg,var(--bg) 0%,rgba(11,13,17,0) 38%),
+             linear-gradient(180deg,rgba(11,13,17,.55) 0%,rgba(11,13,17,0) 22%)}
+.stage .wrap{height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-block:0 56px}
+.copy{max-width:560px}
+.eyebrow{font:600 11px/1 var(--label);letter-spacing:.26em;text-transform:uppercase;color:var(--gold);display:flex;gap:10px;align-items:center}
+.eyebrow::before{content:"";width:22px;height:1px;background:currentColor}
+.copy h1{font:900 clamp(44px,7vw,92px)/.98 var(--sans);letter-spacing:-.04em;margin:16px 0 14px;text-wrap:balance}
+.copy p{color:#D7D9DE;margin:0 0 20px;font-size:16px;max-width:44ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-bottom:26px;font:500 13px/1 var(--sans);color:var(--muted)}
+.facts span{display:inline-flex;align-items:center;gap:6px}
+.facts .num{font-family:var(--label);font-variant-numeric:tabular-nums}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--pea)}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:10px;font:800 15px/1 var(--sans);padding:15px 26px;border-radius:999px;border:0;cursor:pointer;background:var(--ink);color:#0B0D11;transition:transform .15s,background .2s}
+.btn:hover{transform:translateY(-1px)}
+.btn svg{width:13px;height:13px}
+.btn.glass{background:rgba(255,255,255,.1);color:var(--ink);backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16)}
+.btn.glass:hover{background:rgba(255,255,255,.16)}
+
+.picks{position:absolute;right:max(20px,env(safe-area-inset-right,0px));bottom:56px;display:flex;gap:10px}
+.picks button{width:132px;border:0;padding:0;background:none;cursor:pointer;text-align:left;color:var(--muted);font:600 12px/1.3 var(--sans)}
+.picks button .t{display:block;aspect-ratio:16/9;border-radius:10px;overflow:hidden;border:1px solid var(--line);margin-bottom:8px;opacity:.55;transition:opacity .25s}
+.picks button .t img{width:100%;height:100%;object-fit:cover}
+.picks button .bar{display:block;height:2px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:7px}
+.picks button .bar i{display:block;height:100%;width:0;background:var(--ink)}
+.picks button.on{color:var(--ink)}.picks button.on .t{opacity:1;border-color:rgba(255,255,255,.4)}
+.picks button.on .bar i{animation:fill 8s linear forwards}
+.picks.paused button.on .bar i{animation-play-state:paused}
+@keyframes fill{to{width:100%}}
+
+/* 공통 머리글 */
+section.blk{margin-top:64px}
+.blk-h{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.blk-h h2{font:800 28px/1.1 var(--sans);letter-spacing:-.03em;margin:0}
+.blk-h p{margin:6px 0 0;color:var(--muted);font-size:14px}
+.blk-h .more{font:600 13px/1 var(--sans);color:var(--muted);display:inline-flex;gap:6px;align-items:center}
+.blk-h .more:hover{color:var(--ink)}
+
+/* 신작 줄 */
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(300px,1fr);gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:6px;scrollbar-width:none}
+.rail::-webkit-scrollbar{display:none}
+.tile{position:relative;scroll-snap-align:start;border-radius:var(--r);overflow:hidden;aspect-ratio:4/5;background:var(--panel);min-width:0}
+.tile img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.tile::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(11,13,17,.95) 0%,rgba(11,13,17,.2) 50%,rgba(11,13,17,0) 70%)}
+.tile .in{position:absolute;left:18px;right:18px;bottom:18px;z-index:1}
+.tile .in small{font:600 10px/1 var(--label);letter-spacing:.22em;color:var(--gold);text-transform:uppercase}
+.tile .in h3{font:900 26px/1.1 var(--sans);letter-spacing:-.03em;margin:8px 0 6px}
+.tile .in p{margin:0;color:#C9CCD3;font-size:13px;line-height:1.5}
+.tile:hover img{transform:scale(1.05)}
+
+/* 광고 */
+.ad{margin-top:56px;border-radius:var(--r);background:var(--panel);border:1px dashed rgba(255,255,255,.14);min-height:96px;display:grid;place-items:center;text-align:center;color:var(--dim);font-size:12px}
+.ad b{display:block;font:600 10px/1 var(--label);letter-spacing:.3em;margin-bottom:6px;color:var(--muted)}
+
+/* 장르 탭 + 판 */
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-bottom:26px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:none;background:none;border:0;cursor:pointer;color:var(--muted);font:600 14px/1 var(--sans);padding:12px 14px 14px;border-bottom:2px solid transparent;margin-bottom:-1px;display:inline-flex;gap:7px;align-items:baseline}
+.tabs button .n{font:500 11px/1 var(--label);color:var(--dim)}
+.tabs button:hover{color:var(--ink)}
+.tabs button.on{color:var(--ink);border-color:var(--pea)}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
+.card{display:flex;flex-direction:column;min-width:0}
+.card .th{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:16/9;background:var(--panel);transition:box-shadow .35s,transform .35s}
+.card .th img{width:100%;height:100%;object-fit:cover;transition:transform .5s cubic-bezier(.2,.7,.2,1)}
+.card .th .play{position:absolute;right:10px;bottom:10px;width:38px;height:38px;border-radius:50%;background:var(--ink);color:#0B0D11;display:grid;place-items:center;opacity:0;transform:translateY(6px);transition:.25s}
+.card .th .play svg{width:12px;height:12px;margin-left:2px}
+.card:hover .th,.card:focus-visible .th{box-shadow:0 18px 40px -18px var(--glow),0 0 0 1px rgba(255,255,255,.14);transform:translateY(-3px)}
+.card:hover .th img{transform:scale(1.06)}
+.card:hover .th .play,.card:focus-visible .th .play{opacity:1;transform:none}
+.card h3{font:700 15.5px/1.35 var(--sans);margin:12px 0 3px;letter-spacing:-.01em}
+.card p{margin:0;color:var(--muted);font-size:13px;line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.card .m{display:flex;gap:10px;margin-top:8px;font:500 11.5px/1 var(--label);color:var(--dim);letter-spacing:.02em}
+.card .m .pad{color:var(--pea)}
+
+/* 패드 띠 */
+.band{position:relative;border-radius:20px;overflow:hidden;margin-top:72px;isolation:isolate;min-height:300px;display:flex;align-items:center}
+.band img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.band::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(11,13,17,.95) 0%,rgba(11,13,17,.75) 45%,rgba(11,13,17,.15) 100%)}
+.band .in{padding:44px;max-width:520px}
+.band h2{font:900 clamp(26px,3.4vw,38px)/1.15 var(--sans);letter-spacing:-.03em;margin:14px 0 12px}
+.band p{color:#CDD0D6;margin:0 0 22px}
+.keys{display:flex;gap:8px;flex-wrap:wrap}
+.keys span{font:600 12px/1 var(--label);border:1px solid rgba(255,255,255,.2);border-radius:8px;padding:8px 10px;color:var(--ink);background:rgba(255,255,255,.06)}
+
+/* 소식 */
+.news{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.post{background:var(--panel);border-radius:var(--r);overflow:hidden;display:flex;flex-direction:column;border:1px solid var(--line);transition:border-color .25s}
+.post:hover{border-color:rgba(255,255,255,.2)}
+.post .im{aspect-ratio:16/8;overflow:hidden}
+.post .im img{width:100%;height:100%;object-fit:cover}
+.post .in{padding:18px 20px 22px}
+.post .k{display:flex;gap:10px;align-items:center;font:600 11px/1 var(--label);letter-spacing:.12em;color:var(--muted)}
+.post .k b{color:#0B0D11;background:var(--pea);padding:4px 7px;border-radius:5px;letter-spacing:.04em;font-family:var(--sans);font-weight:800}
+.post .k b.up{background:var(--gold)}
+.post h3{font:800 17px/1.4 var(--sans);margin:12px 0 6px;letter-spacing:-.02em}
+.post p{margin:0;color:var(--muted);font-size:13.5px}
+
+footer{margin-top:96px;border-top:1px solid var(--line);padding-block:40px calc(48px + env(safe-area-inset-bottom,0px))}
+footer .wrap{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:28px}
+footer p{color:var(--dim);font-size:13px;margin:12px 0 0;max-width:36ch}
+footer h4{font:600 11px/1 var(--label);letter-spacing:.2em;color:var(--muted);margin:4px 0 14px}
+footer ul{list-style:none;margin:0;padding:0;display:grid;gap:9px;font-size:14px;color:var(--muted)}
+footer a:hover{color:var(--ink)}
+
+/* 상세 */
+.dstage{position:relative;min-height:clamp(480px,50vw,640px);display:flex;align-items:flex-end;isolation:isolate;overflow:hidden}
+.dstage>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}
+.dstage>img.blur{filter:blur(28px) saturate(1.2);transform:scale(1.2);opacity:.6}
+.dstage::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,var(--bg) 0%,rgba(11,13,17,.55) 45%,rgba(11,13,17,.35) 100%),linear-gradient(90deg,rgba(11,13,17,.85),rgba(11,13,17,0) 70%)}
+.dstage .wrap{width:100%;display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:end;padding-block:120px 48px}
+.dstage .shot{border-radius:16px;overflow:hidden;aspect-ratio:16/9;box-shadow:0 30px 70px -30px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.12);max-width:100%}
+.dstage .shot img{width:100%;height:100%;object-fit:cover}
+.spec{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r);margin-top:8px}
+.spec div{padding:18px 20px;border-left:1px solid var(--line);min-width:0}
+.spec div:first-child{border-left:0}
+.spec dt{font:600 10px/1 var(--label);letter-spacing:.22em;color:var(--dim);text-transform:uppercase}
+.spec dd{margin:10px 0 0;font:700 15px/1.3 var(--sans)}
+.back{display:inline-flex;gap:8px;align-items:center;color:var(--muted);font:600 13px/1 var(--sans);margin-bottom:18px}
+.back:hover{color:var(--ink)}
+.page{max-width:68ch;padding-block:140px 0}
+.page h1{font:900 48px/1.05 var(--sans);letter-spacing:-.04em;margin:0 0 20px}
+.page p{color:#CDD0D6}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#0B0D11;padding:13px 18px;border-radius:12px;font:600 14px/1.5 var(--sans);max-width:min(92vw,440px);text-align:center;z-index:40;box-shadow:0 20px 40px -10px rgba(0,0,0,.6)}
+
+.jump{position:sticky;top:64px;z-index:5;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0;margin-top:20px;background:linear-gradient(var(--bg) 70%,transparent)}
+.jump a{flex:none;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);color:var(--ink);font:600 14px/1 var(--sans);background:rgba(255,255,255,.03)}
+.jump a:hover{border-color:rgba(255,255,255,.35)}.jump .n{color:var(--dim);font-size:12px}
+.shelf{scroll-margin-top:130px}.shelf .row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:28px 20px}
+@media (max-width:1100px){.shelf .row{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:720px){.shelf .row{grid-auto-flow:column;grid-template-columns:none;grid-auto-columns:76%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;gap:14px;margin-right:-16px;padding-right:16px}.shelf .row .card{scroll-snap-align:start}.jump{top:56px}}
+.olb{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;padding:5px 9px;border-radius:999px;background:rgba(10,12,16,.78);color:#B9DD8A;font:700 11.5px/1 var(--sans);letter-spacing:.02em;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.olb i{width:7px;height:7px;border-radius:50%;background:#7CDB5A;box-shadow:0 0 8px #7CDB5A}
+.steps{list-style:none;padding:0;margin:18px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.steps li{display:flex;gap:14px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.steps b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#B9DD8A;color:#0B0D11;font:800 14px/1 var(--sans)}
+.steps h3{margin:3px 0 6px;font:700 15.5px/1.3 var(--sans)}.steps p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.6}.steps em{font-style:normal;color:var(--ink);font-weight:600}
+@media (max-width:720px){.steps{grid-template-columns:1fr}}
+.page .steps{grid-template-columns:1fr}
+.fav{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(10,12,16,.6);color:#fff;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);transition:transform .15s}
+.fav svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:2}
+.fav.on{color:#FF6B81}.fav.on svg{fill:currentColor}
+.fav:active{transform:scale(.88)}
+.fav.big{position:static;width:auto;height:auto;border-radius:999px;display:inline-flex;gap:8px;padding:0 18px;background:rgba(255,255,255,.08)}
+/* 게임 화면 */
+#pbg{position:absolute;inset:-40px;background:#000 center/cover no-repeat;filter:blur(28px) brightness(.45);display:none}
+#player.framed #pbg{display:block}
+#player iframe{transform-origin:0 0}
+#gearBtn{position:absolute;left:0;top:50%;transform:translateY(-50%);z-index:3;width:30px;height:54px;padding:0 0 0 4px;border:1px solid rgba(255,255,255,.22);border-left:0;border-radius:0 14px 14px 0;background:rgba(10,12,16,.55);color:#fff;opacity:.6;display:grid;place-items:center;cursor:pointer;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+#gearBtn:hover,#gearBtn[aria-expanded=true]{opacity:1}
+#gearBtn svg{width:18px;height:18px}
+#gearPanel{position:absolute;left:38px;top:50%;transform:translateY(-50%);z-index:3;width:min(280px,calc(100vw - 54px));background:var(--panel2);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 24px 60px -12px rgba(0,0,0,.7);color:var(--ink);font:500 14px/1.4 var(--sans)}
+#gearPanel[hidden]{display:none}
+#gearPanel .gh{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
+#gearPanel .x{background:none;border:0;color:var(--muted);font-size:16px;cursor:pointer;padding:4px}
+#gearPanel .vol{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+#gearPanel .vol input{flex:1;accent-color:#B9DD8A}
+#gearPanel .vol em{font-style:normal;color:var(--muted);width:34px;text-align:right;font-variant-numeric:tabular-nums}
+#gearPanel .gb{display:flex;gap:8px;margin-bottom:8px}
+#gearPanel .gb .btn,#gearExit{flex:1;justify-content:center;width:100%;padding:11px 10px;font-size:13.5px}
+
+#player{position:fixed;inset:0;z-index:100;background:#000}
+#player[hidden]{display:none}
+#player iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:#000}
+#loading{position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font:600 14px/1.5 var(--sans);pointer-events:none}
+#exitVeil{position:absolute;inset:0;z-index:2;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:20px}
+#exitVeil[hidden],#loading[hidden]{display:none}
+#exitVeil .box{background:var(--panel2);border:1px solid var(--line);border-radius:18px;padding:26px 24px 20px;width:min(340px,100%);text-align:center}
+#exitVeil h3{margin:0 0 6px;font:800 19px/1.3 var(--sans)}
+#exitVeil p{margin:0 0 20px;color:var(--muted);font-size:14px}
+#exitVeil .row{display:flex;gap:10px}
+#exitVeil .row button{flex:1;justify-content:center;padding:14px 10px}
+#exitVeil .row button.fsel{outline:3px solid var(--gold);outline-offset:3px}
+/* 도구 */
+.tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.tool{display:flex;gap:18px;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:20px;transition:border-color .25s}
+.tool:hover{border-color:rgba(255,255,255,.2)}
+.tool .ic{flex:none;width:56px;height:56px;border-radius:14px;display:grid;place-items:center;font-size:28px;background:#2A2230}
+.tool h3{margin:0 0 4px;font:800 16px/1.3 var(--sans)}
+.tool p{margin:0;color:var(--muted);font-size:13.5px;line-height:1.5}
+.page h2{font:800 20px/1.3 var(--sans);margin:34px 0 8px}
+.page ul{color:#CDD0D6;padding-left:20px}
+@media (max-width:1020px){
+  .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .picks button{width:104px}
+}
+@media (max-width:820px){
+  .tools{grid-template-columns:1fr}
+  nav.main{display:none}
+  .picks{display:none}
+  .stage{height:auto;min-height:560px}
+  .stage .wrap{padding-block:180px 40px}
+  .stage::after{background:linear-gradient(0deg,var(--bg) 8%,rgba(11,13,17,.7) 50%,rgba(11,13,17,.25) 100%)}
+  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 14px}
+  .news{grid-template-columns:1fr}
+  .dstage .wrap{grid-template-columns:1fr;gap:24px;padding-top:96px}
+  .spec{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .spec div:nth-child(3){border-left:0}
+  .spec div:nth-child(n+3){border-top:1px solid var(--line)}
+  footer .wrap{grid-template-columns:1fr 1fr}
+  footer .wrap>div:first-child{grid-column:1/-1}
+  .band .in{padding:30px}
+  .band::after{background:linear-gradient(0deg,rgba(11,13,17,.95) 30%,rgba(11,13,17,.4) 100%)}
+  .band{align-items:flex-end;min-height:380px}
+}
+@media (max-width:520px){
+  .rail{grid-auto-columns:78%}
+  .card h3{font-size:14px}.card p{font-size:12.5px}
+  .hdr-r .pill{display:none}
+  .copy h1{font-size:48px}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.stage .bg img{transform:none}}
+
+/* 2026-11-30 보기 쉽게: 장르 탭 + 격자, 플랫폼 표시, 소개·How to play, 언어 */
+.stage{height:clamp(440px,46vw,600px)}
+.gtabs{position:sticky;top:64px;z-index:6;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:14px 0 12px;margin:22px 0 4px;background:linear-gradient(var(--bg) 78%,rgba(11,13,17,0))}
+.gtabs::-webkit-scrollbar{display:none}
+.gtabs button{flex:none;display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--muted);font:700 14.5px/1 var(--sans);cursor:pointer;transition:background .2s,color .2s,border-color .2s}
+.gtabs button:hover{color:var(--ink);border-color:rgba(255,255,255,.3)}
+.gtabs button.on{background:var(--ink);color:#0B0D11;border-color:var(--ink)}
+.gtabs button .n{font:600 12px/1 var(--label);opacity:.6}
+.gtabs .favtab.on{background:#FF6B81;border-color:#FF6B81;color:#fff}
+.shelf{scroll-margin-top:140px}
+.shelf .blk-h h2{font-size:24px}
+.grid{gap:30px 22px}
+.card .cb{padding:0 2px}
+.card h3{font:800 17px/1.3 var(--sans);margin:14px 0 5px}
+.card p{font-size:13.5px;color:#B4B8C0}
+.card .m{gap:6px;margin-top:10px;flex-wrap:wrap;font:600 11.5px/1 var(--sans)}
+.pf{display:inline-flex;align-items:center;gap:5px;padding:5px 8px 5px 7px;border-radius:7px;background:rgba(255,255,255,.06);color:#C9CDD4;font:600 11.5px/1 var(--sans)}
+.pf svg{width:13px;height:13px;flex:none;opacity:.85}
+.pf.pad{color:var(--pea);background:rgba(185,221,138,.12)}
+.pf.ol{color:#B9DD8A;background:rgba(124,219,90,.12)}
+.facts .pf{font-size:13px;padding:7px 11px 7px 9px;background:rgba(255,255,255,.1);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.facts .pf svg{width:15px;height:15px}
+.empty{color:var(--muted);padding:30px;border:1px dashed var(--line);border-radius:14px;text-align:center}
+.intro{display:grid;grid-template-columns:1.3fr 1fr;gap:40px;align-items:start}
+.intro .lead{font:500 clamp(17px,1.6vw,20px)/1.75 var(--sans);color:#E3E5E9;margin:16px 0 0;max-width:60ch}
+.intro .spec{grid-template-columns:1fr 1fr;margin:0}
+.intro .spec div:nth-child(3){border-left:0}.intro .spec div:nth-child(n+3){border-top:1px solid var(--line)}
+.how .blk-h h2{font-size:clamp(30px,4vw,48px);margin-top:12px;letter-spacing:-.04em}
+.howg{display:grid;grid-template-columns:1fr 1fr;gap:34px 26px}
+.hw{margin:0}.hw.wide{grid-column:1/-1}
+.hw .im{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:var(--panel);box-shadow:0 0 0 1px rgba(255,255,255,.1),0 30px 60px -36px rgba(0,0,0,.9)}
+.hw.wide .im{aspect-ratio:21/9}
+.hw .im img{width:100%;height:100%;object-fit:cover;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.hw:hover .im img{transform:scale(1.035)}
+.hw .no{position:absolute;left:16px;top:14px;font:700 13px/1 var(--label);letter-spacing:.12em;color:#0B0D11;background:var(--pea);padding:7px 10px;border-radius:999px}
+.hw h3{font:800 clamp(19px,2vw,26px)/1.3 var(--sans);letter-spacing:-.02em;margin:18px 2px 0}
+.lwrap{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:0 4px 0 10px;color:var(--muted);background:rgba(255,255,255,.04)}
+.lwrap svg{width:15px;height:15px}
+select.lang{appearance:none;-webkit-appearance:none;background:transparent;border:0;color:var(--ink);font:600 13px/1 var(--sans);padding:9px 8px;cursor:pointer;outline-offset:2px}
+select.lang option{background:#14171D;color:#F4F2EC}
+#gearPanel .lrow select.lang{flex:1;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:10px 12px;background:rgba(255,255,255,.06)}
+@media (max-width:1100px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:820px){.intro{grid-template-columns:1fr;gap:22px}.howg{grid-template-columns:1fr;gap:26px}.hw.wide .im{aspect-ratio:16/9}}
+@media (max-width:720px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px 12px}.gtabs{top:56px}.card h3{font-size:15px;margin-top:10px}.card p{font-size:12.5px}.card .m .pf{padding:4px 6px;font-size:10.5px}.card .m .pf svg{width:11px;height:11px}.stage{height:clamp(420px,110vw,560px)}.picks{display:none}}
+</style>
+
+<header class="top" id="hdr"><div class="wrap">
+  <a class="logo" href="#home" aria-label="완두콩 게임 처음으로">
+    <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M1 9 C6 0.5, 28 0.5, 33 9 C28 17.5, 6 17.5, 1 9Z" fill="#3E7D33"/><circle cx="10" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="17" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="24" cy="9" r="3.4" fill="#B9DD8A"/></svg>
+    <b>완두콩</b><small>GAMES</small>
+  </a>
+  <nav class="main" aria-label="사이트 메뉴">
+    <a href="#home" data-nav="home" data-t="게임">게임</a>
+    <a href="#news" data-nav="news" data-t="소식">소식</a>
+    <a href="#online" data-nav="online" data-t="온라인">온라인</a>
+    <a href="#about" data-nav="about" data-t="소개">소개</a>
+  </nav>
+  <div class="hdr-r"><span class="pill" data-t="설치 없이 · 브라우저에서">설치 없이 · 브라우저에서</span><label class="lwrap"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm6.9 6h-3a15.7 15.7 0 0 0-1.4-3.6A8 8 0 0 1 18.9 8zM12 4c.8 1.2 1.5 2.5 1.9 4h-3.8c.4-1.5 1.1-2.8 1.9-4zM4.3 14a8.2 8.2 0 0 1 0-4h3.4a16.5 16.5 0 0 0 0 4zm.8 2h3a15.7 15.7 0 0 0 1.4 3.6A8 8 0 0 1 5.1 16zm3-8h-3a8 8 0 0 1 4.4-3.6C8.9 5.5 8.4 6.7 8.1 8zM12 20c-.8-1.2-1.5-2.5-1.9-4h3.8c-.4 1.5-1.1 2.8-1.9 4zm2.3-6H9.7a14.7 14.7 0 0 1 0-4h4.6a14.7 14.7 0 0 1 0 4zm.2 5.6c.6-1.1 1.1-2.3 1.4-3.6h3a8 8 0 0 1-4.4 3.6zm1.8-5.6a16.5 16.5 0 0 0 0-4h3.4a8.2 8.2 0 0 1 0 4z"/></svg><select class="lang" id="langTop" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></label></div>
+</div></header>
+
+<main id="view"></main>
+
+<footer><div class="wrap">
+  <div>
+    <a class="logo" href="#home"><svg viewBox="0 0 34 18" aria-hidden="true" style="width:34px;height:18px"><path d="M1 9 C6 0.5, 28 0.5, 33 9 C28 17.5, 6 17.5, 1 9Z" fill="#3E7D33"/><circle cx="10" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="17" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="24" cy="9" r="3.4" fill="#B9DD8A"/></svg><b>완두콩</b><small>GAMES</small></a>
+    <p data-t="한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.">한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.</p>
+  </div>
+  <div><h4 data-t="둘러보기">둘러보기</h4><ul><li><a href="#home" data-t="모든 게임">모든 게임</a></li><li><a href="#online" data-t="온라인으로 같이 하기">온라인으로 같이 하기</a></li><li><a href="#news" data-t="소식">소식</a></li><li><a href="#about" data-t="소개">소개</a></li></ul></div>
+  <div><h4 data-t="안내">안내</h4><ul><li><a href="#privacy" data-t="개인정보처리방침">개인정보처리방침</a></li><li><a href="#contact" data-t="문의">문의</a></li></ul></div>
+</div></footer>
+
+<div id="player" hidden>
+  <div id="pbg"></div>
+  <div id="loading" data-t="불러오는 중…">불러오는 중…</div>
+  <button id="gearBtn" aria-label="설정" data-ta="설정" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.5 7.5 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.6 7.6 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.6 7.6 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.5 7.5 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  <div id="gearPanel" hidden role="dialog" aria-label="설정" data-ta="설정">
+    <div class="gh"><b id="gearTitle">설정</b><button class="x" id="gearClose" aria-label="닫기" data-ta="닫기">✕</button></div>
+    <label class="vol"><span data-t="소리">소리</span><input type="range" id="volRange" min="0" max="100" step="5"><em id="volNum"></em></label>
+    <div class="gb"><button id="muteBtn" class="btn glass"></button><button id="fsBtn" class="btn glass" data-t="전체화면">전체화면</button></div>
+    <label class="vol lrow"><span data-t="언어">언어</span><select class="lang" id="langGear" aria-label="Language"><option value="ko">한국어</option><option value="en">English</option><option value="ja">日本語</option><option value="zh">中文</option></select></label>
+    <button id="gearExit" class="btn" data-t="게임 나가기">게임 나가기</button>
+  </div>
+  <div id="exitVeil" hidden><div class="box" role="dialog" aria-modal="true" aria-labelledby="exitT">
+    <h3 id="exitT" data-t="게임을 그만할까요?">게임을 그만할까요?</h3><p data-t="진행은 이 브라우저에 저장돼요.">진행은 이 브라우저에 저장돼요.</p>
+    <div class="row"><button class="btn glass" id="stayBtn" data-t="계속하기">계속하기</button><button class="btn" id="leaveBtn" data-t="나가기">나가기</button></div>
+  </div></div>
+</div>
+
+<script>
+const GAMES=[{"id": "udeumji", "title": "우듬지", "desc": "가시와 버섯, 덩굴을 넘어 나무 꼭대기까지 오르는 플랫포머", "cat": "action", "tags": [], "pad": true, "c": "rgb(200,186,200)", "hero": true, "mb": "2.4MB", "frame": null, "online": "", "about": "시들어 가는 천 년 나무, 그 꼭대기에서 나무의 빛이 다시 시작돼요. 나무에 남은 마지막 반딧불 '반디'와 함께 가시와 버섯, 덩굴 승강대를 넘어 우듬지까지 올라가 보세요. 방마다 주제가 하나씩 있어서 점프, 대시, 잡기를 조금씩 익히며 올라갈 수 있어요.", "points": ["점프·대시·벽 잡기를 섞어 쓰는 손맛 좋은 플랫포머", "길을 열어 주는 반딧불 동료 '반디'와의 짧은 이야기", "키보드와 게임패드 모두 지원"], "tr": {"en": {"title": "Treetop", "desc": "A platformer climbing past thorns, mushrooms and vines to the top of an ancient tree", "about": "A thousand-year-old tree is withering, and its light can only be rekindled at the very top. Climb past thorns, mushrooms and vine lifts with Bandi, the last firefly left in the tree. Every room has its own theme, so you learn to jump, dash and grab a little at a time.", "points": ["Satisfying platforming that mixes jumps, dashes and wall grabs", "A short story with Bandi, a firefly friend who opens the way", "Keyboard and gamepad supported"]}, "ja": {"title": "こずえ", "desc": "トゲやキノコ、ツタを越えて大樹のてっぺんを目指すアクション", "about": "枯れゆく千年の大樹。その光は、てっぺんからもう一度始まります。木に残った最後のホタル「バンディ」と一緒に、トゲやキノコ、ツタのリフトを越えてこずえまで登りましょう。部屋ごとにテーマがあるので、ジャンプ・ダッシュ・つかみを少しずつ覚えながら進めます。", "points": ["ジャンプ・ダッシュ・壁つかみを組み合わせる爽快アクション", "道を開いてくれるホタルの相棒「バンディ」との物語", "キーボードとゲームパッドに対応"]}, "zh": {"title": "树梢", "desc": "越过尖刺、蘑菇和藤蔓，爬上大树顶端的平台跳跃游戏", "about": "千年古树正在枯萎，它的光芒要从树顶重新点亮。和树上最后一只萤火虫“班迪”一起，越过尖刺、蘑菇和藤蔓升降台，爬上树梢吧。每个房间都有自己的主题，可以一边前进一边慢慢掌握跳跃、冲刺和抓墙。", "points": ["融合跳跃、冲刺和抓墙的爽快平台动作", "与为你开路的萤火虫伙伴“班迪”的小故事", "支持键盘和手柄"]}}}, {"id": "ullim", "title": "울림", "desc": "받아내고 흘리며 열두 문의 고수와 겨루는 1대1 결투", "cat": "action", "tags": [], "pad": true, "c": "rgb(130,155,200)", "hero": true, "mb": "11.9MB", "frame": null, "online": "", "about": "스승을 잃은 열두 문의 고수들이 막내인 당신을 기다려요. 흰 섬광은 받아내고, 붉은 기운은 흘려 넘기는 1대1 결투. 고수마다 놓지 못한 사연이 있고, 칼을 받아 줄 때마다 그 이야기가 한 조각씩 풀려요.", "points": ["막기·흘리기·반격 타이밍이 전부인 리듬형 결투", "찌르기와 쓸기, 숨긴 화살처럼 마지막 순간에 드러나는 공격", "열두 명의 고수, 열두 개의 사연"], "tr": {"en": {"title": "Resonance", "desc": "A one-on-one duel: parry and deflect your way past twelve masters", "about": "The twelve masters who lost their teacher are waiting for you, the youngest disciple. Block the white flashes and deflect the red ones in tense one-on-one duels. Each master carries a story they cannot let go of, and every blade you accept reveals another piece.", "points": ["Rhythm-like duels built on blocking, deflecting and counters", "Thrusts, sweeps and hidden arrows that reveal themselves at the last moment", "Twelve masters, twelve stories"]}, "ja": {"title": "響き", "desc": "受けて、流して、十二門の達人と戦う一騎打ち", "about": "師を失った十二門の達人たちが、末弟子のあなたを待っています。白い閃光は受け止め、赤い気配は受け流す一対一の決闘。達人それぞれに手放せない想いがあり、刃を受けるたびにその物語が少しずつ明かされます。", "points": ["防御・受け流し・反撃のタイミングがすべての決闘", "最後の瞬間に正体を現す突きや払い、隠し矢", "十二人の達人と十二の物語"]}, "zh": {"title": "回响", "desc": "格挡、卸力，与十二门高手一对一决斗", "about": "失去师父的十二门高手，正在等待身为小师弟的你。白色闪光要接住，红色杀气要卸开，这是一场一对一的决斗。每位高手都有放不下的往事，每接下一刀，故事就揭开一角。", "points": ["格挡、卸力、反击时机决定一切的决斗", "直到最后一刻才显露的突刺、横扫和暗箭", "十二位高手，十二段故事"]}}}, {"id": "babel", "title": "바벨: 형벌의 탑", "desc": "떨어지면 다시 처음부터, 탑 꼭대기까지 오르는 점프 플랫포머", "cat": "action", "tags": ["프로토타입"], "pad": true, "c": "rgb(125,108,200)", "hero": false, "mb": "82KB", "frame": null, "online": "", "about": "떨어지면 정말 처음부터예요. 체크포인트 없이 오직 점프 하나로 끝없는 형벌의 탑을 올라요. 버티다 지칠 때쯤이면 '탑 관리소'의 엉뚱한 안내문이 웃음을 줘요.", "points": ["누르는 길이만큼 높이 뛰는 정밀 점프", "한 번 미끄러지면 몇 층을 잃는 아슬아슬한 긴장감", "탑 곳곳에 숨은 탑 관리소 공지 찾는 재미"], "tr": {"en": {"title": "Babel: Tower of Punishment", "desc": "Fall and you start over. A jump platformer to the top of the tower", "about": "Fall, and you really do go back to the start. No checkpoints, just your jumps against an endless tower of punishment. When you're about to give up, the absurd notices from the 'Tower Management Office' will make you laugh.", "points": ["Precise jumps that go higher the longer you hold", "One slip can cost you several floors", "Hunt for the Tower Management Office notices hidden everywhere"]}, "ja": {"title": "バベル：刑罰の塔", "desc": "落ちたら最初から。塔の頂上を目指すジャンプアクション", "about": "落ちたら本当に最初からです。チェックポイントなし、ジャンプだけで果てしない刑罰の塔を登ります。くじけそうな時は「塔管理所」のとぼけた貼り紙が笑わせてくれます。", "points": ["押す長さで高さが変わる精密ジャンプ", "一度のミスで何階も落ちるスリル", "塔のあちこちに隠れた管理所の貼り紙探し"]}, "zh": {"title": "巴别：刑罚之塔", "desc": "掉下去就从头再来，一路跳上塔顶的平台游戏", "about": "掉下去就真的要从头开始。没有存档点，只靠跳跃攀登无尽的刑罚之塔。快要放弃的时候，“塔楼管理处”的离谱告示会让你笑出来。", "points": ["按得越久跳得越高的精准跳跃", "一失足就掉好几层的紧张刺激", "寻找藏在塔中各处的管理处告示"]}}}, {"id": "taekbae", "title": "행복동 택배", "desc": "행복동 이웃들에게 택배를 전하는 배달 이야기", "cat": "action", "tags": [], "pad": true, "c": "rgb(196,200,190)", "hero": false, "mb": "944KB", "frame": null, "online": "", "about": "드론도 트럭도 못 들어가는 골목 동네, 행복동. 택배 기사가 되어 베란다마다 상자를 던져 배달해요. 각도와 힘을 맞추고, 바람 기둥과 매트리스를 이용해 높은 층까지 보내 보세요. 배달을 이어 갈수록 재개발을 앞둔 동네 이야기가 드러나요.", "points": ["각도·힘 조절로 던지는 물리 배달", "정전된 밤, 움직이는 리어카, 곤돌라 같은 구역별 변수", "이웃들과 동네의 앞날이 걸린 따뜻한 이야기"], "tr": {"en": {"title": "Happy Town Delivery", "desc": "A delivery story: toss parcels to the neighbors of Happy Town", "about": "Happy Town is a maze of alleys where neither drones nor trucks can go. As the courier, you toss parcels onto every balcony. Tune your angle and power, and use wind columns and old mattresses to reach the high floors. The more you deliver, the more you learn about a town facing redevelopment.", "points": ["Physics-based deliveries with angle and power", "Blackout nights, moving carts and window-cleaning gondolas", "A warm story about neighbors and the town's future"]}, "ja": {"title": "しあわせ町の宅配便", "desc": "しあわせ町のご近所さんに荷物を届ける配達ストーリー", "about": "ドローンもトラックも入れない路地の町、しあわせ町。配達員になって、ベランダへ荷物を投げて届けます。角度と力を合わせ、風の柱やマットレスを使って高い階まで届けましょう。配達を続けるうちに、再開発を控えた町の物語が見えてきます。", "points": ["角度と力で投げる物理配達", "停電の夜、動く屋台、ゴンドラなど区域ごとの仕掛け", "ご近所さんと町の未来をめぐる温かい物語"]}, "zh": {"title": "幸福洞快递", "desc": "为幸福洞的邻居们送快递的配送故事", "about": "幸福洞是无人机和卡车都进不去的小巷社区。你作为快递员，要把包裹扔上每家的阳台。调整角度和力度，借助风柱和旧床垫把包裹送上高楼。送得越多，越能看到这个即将拆迁的社区的故事。", "points": ["靠角度和力度投掷的物理配送", "停电之夜、移动的推车、擦窗吊篮等各区域机关", "关于邻里和社区未来的温暖故事"]}}}, {"id": "ttalkak", "title": "딸깍! 절전귀가 온다", "desc": "불 끄는 귀신을 피해 집안 불 켜고 버티기", "cat": "action", "tags": [], "pad": false, "c": "rgb(200,187,156)", "hero": false, "mb": "146KB", "frame": null, "online": "", "about": "30년째 이 집에 눌러앉은 절전귀가 밤마다 불을 꺼요. 방마다 불을 켜고 공포를 버티며 아침 6시까지 살아남으세요. 하지만 너무 많이 켜면 과부하로 정전! 전력 예산과 공포 사이에서 줄타기하는 생존 게임이에요.", "points": ["딸깍! 스위치 하나로 버티는 긴장감 있는 밤", "과부하, 정전 복구, 고장 난 형광등 같은 매일 다른 조건", "난이도 4단계와 밤마다 별 3개 도전"], "tr": {"en": {"title": "Click! The Power-Saving Ghost", "desc": "Dodge the ghost that turns off the lights and survive till morning", "about": "A power-saving ghost has lived in this house for thirty years, and every night it switches the lights off. Turn lights on room by room, keep your fear in check and survive until 6 AM. But switch on too many and you'll overload the circuit! A survival game balanced between your power budget and your nerves.", "points": ["Tense nights where one switch makes all the difference", "Overloads, blackouts and broken lights: every night is different", "Four difficulty levels and three stars per night"]}, "ja": {"title": "カチッ！節電おばけがやってくる", "desc": "明かりを消すおばけから逃れ、朝まで耐え抜こう", "about": "この家に30年住みついた節電おばけが、毎晩明かりを消していきます。部屋ごとに明かりをつけ、恐怖に耐えて朝6時まで生き延びましょう。でもつけすぎると過負荷で停電！電力の予算と恐怖のあいだで綱渡りするサバイバルです。", "points": ["スイッチひとつで耐えるドキドキの夜", "過負荷、停電の復旧、切れた蛍光灯など毎晩変わる条件", "4段階の難易度と夜ごとの星3つ"]}, "zh": {"title": "咔哒！省电鬼来了", "desc": "躲开关灯的鬼，开着灯撑到天亮", "about": "一只在这栋房子里住了三十年的省电鬼，每晚都来关灯。一间间打开灯，压住恐惧，撑到早上6点吧。但灯开太多就会过载停电！这是一款在电力预算和恐惧之间走钢丝的生存游戏。", "points": ["一个开关就决定生死的紧张夜晚", "过载、停电抢修、坏掉的灯管，每晚条件都不同", "4种难度，每晚挑战3颗星"]}}}, {"id": "redrain", "title": "적우 RED RAIN", "desc": "비가 붉어질수록 거세지는 행성에서 살아 탈출하는 로그라이크", "cat": "rpg", "tags": [], "pad": true, "c": "rgb(155,193,200)", "hero": true, "mb": "3.1MB", "frame": null, "online": "", "about": "배달 임무로 내려온 행성에 붉은 비가 내려요. 시간이 흐를수록 비는 붉어지고 적은 강해져요. 상자를 열어 강해지고, 텔레포터를 가동해 보스를 쓰러뜨리며 행성 깊숙이 내려가세요. 그런데 이 비는 정말 날씨일까요?", "points": ["버틸수록 어려워지는 시간 압박형 액션 로그라이크", "상자와 제단으로 매번 달라지는 빌드", "곳곳의 기록으로 드러나는 행성의 비밀"], "tr": {"en": {"title": "RED RAIN", "desc": "Escape a planet where the storm grows fiercer as the rain turns red", "about": "You landed on this planet for a delivery, and now red rain is falling. The longer you stay, the redder the rain and the stronger the enemies. Open chests to grow stronger, activate teleporters and beat bosses as you head deeper into the planet. But is this rain really just weather?", "points": ["A time-pressure action roguelike that gets harder the longer you last", "Builds that change every run with chests and altars", "Logs scattered around reveal the planet's secret"]}, "ja": {"title": "赤雨 RED RAIN", "desc": "雨が赤く染まるほど激しくなる惑星から脱出するローグライク", "about": "配達任務で降り立った惑星に、赤い雨が降ります。時間が経つほど雨は赤く、敵は強くなります。箱を開けて強くなり、テレポーターを起動してボスを倒しながら惑星の奥へ進みましょう。でもこの雨、本当にただの天気でしょうか？", "points": ["粘るほど難しくなる時間制限型アクションローグライク", "箱と祭壇で毎回変わるビルド", "各地の記録から明かされる惑星の秘密"]}, "zh": {"title": "赤雨 RED RAIN", "desc": "雨越红越猛烈，从这颗星球逃出生天的肉鸽游戏", "about": "为了送货降落的星球上，下起了红色的雨。时间越久，雨越红，敌人越强。打开箱子变强，启动传送器击败首领，一路深入星球。可是这场雨，真的只是天气吗？", "points": ["撑得越久越难的限时动作肉鸽", "宝箱和祭坛让每局构筑都不同", "散落各处的记录揭开星球的秘密"]}}}, {"id": "drifters", "title": "표류자들", "desc": "판자 한 장에서 시작하는 뗏목 생존", "cat": "rpg", "tags": [], "pad": true, "c": "rgb(44,162,200)", "hero": false, "mb": "257KB", "frame": null, "online": "", "about": "세상이 물에 잠겼어요. 판자 한 장에서 시작해 작살로 떠다니는 물건을 건져 뗏목을 키워요. 상어와 해적 요새를 피해 '마지막 산'의 등대를 찾아가는 항해. 엄마가 남긴 병 편지를 따라가 보세요.", "points": ["작살로 건지고, 짓고, 키우는 뗏목 생존", "소용돌이·해파리 떼·상인 등 선택이 엔딩에 남는 사건들", "외눈 상어, 검은 돛 요새 같은 보스전"], "tr": {"en": {"title": "The Drifters", "desc": "Raft survival that starts with a single plank", "about": "The world is underwater. Starting from a single plank, harpoon floating debris and grow your raft. Avoid sharks and pirate fortresses as you sail toward the lighthouse on the 'last mountain', following the message in a bottle your mother left behind.", "points": ["Harpoon, build and grow your raft", "Whirlpools, jellyfish swarms and traders: your choices shape the ending", "Boss fights with a one-eyed shark and a black-sail fortress"]}, "ja": {"title": "漂流者たち", "desc": "板一枚から始まるイカダサバイバル", "about": "世界は水に沈みました。板一枚から始めて、銛で漂流物を引き寄せイカダを大きくしましょう。サメや海賊の要塞を避けながら「最後の山」の灯台を目指す航海。母が残したボトルメールを頼りに進みます。", "points": ["銛で拾い、作り、育てるイカダサバイバル", "渦潮・クラゲの群れ・商人など、選択がエンディングに残る出来事", "片目のサメや黒帆の要塞とのボス戦"]}, "zh": {"title": "漂流者", "desc": "从一块木板开始的木筏求生", "about": "世界被水淹没了。从一块木板开始，用鱼叉捞起漂流物，把木筏越造越大。避开鲨鱼和海盗要塞，驶向“最后一座山”上的灯塔。跟着妈妈留下的漂流瓶信件前进吧。", "points": ["用鱼叉打捞、建造、扩建的木筏求生", "漩涡、水母群、商人等会影响结局的事件", "独眼鲨鱼、黑帆要塞等首领战"]}}}, {"id": "toa", "title": "TOA 재의 궤적", "desc": "탑을 오르는 텍스트 RPG", "cat": "rpg", "tags": [], "pad": true, "c": "rgb(200,200,200)", "hero": false, "mb": "693KB", "frame": null, "online": "", "about": "잿빛으로 뒤덮인 세상, 끝을 알 수 없는 탑. 직업을 골라 한 층씩 오르며 동료를 만나고 기술을 익혀요. 선택지 하나하나가 이야기를 바꾸는 텍스트 RPG예요. 진행은 자동으로 저장돼요.", "points": ["읽는 맛이 있는 묵직한 이야기와 선택지", "직업·기술·동료로 만드는 나만의 조합", "자동 저장으로 언제든 이어하기"], "tr": {"en": {"title": "TOA: Trail of Ashes", "desc": "A text RPG about climbing a tower", "about": "A world buried in grey ash and a tower with no visible end. Pick a class and climb floor by floor, meeting companions and learning skills. A text RPG where every choice can change the story. Progress saves automatically.", "points": ["A rich, weighty story full of choices", "Build your own mix of class, skills and companions", "Autosave, so you can continue any time"]}, "ja": {"title": "TOA 灰の軌跡", "desc": "塔を登るテキストRPG", "about": "灰に覆われた世界と、果ての見えない塔。職業を選び、一階ずつ登りながら仲間と出会いスキルを身につけます。選択ひとつで物語が変わるテキストRPG。進行は自動でセーブされます。", "points": ["読みごたえのある重厚な物語と選択肢", "職業・スキル・仲間で作る自分だけの組み合わせ", "オートセーブでいつでも続きから"]}, "zh": {"title": "TOA 灰烬轨迹", "desc": "攀登高塔的文字RPG", "about": "被灰烬覆盖的世界，看不到尽头的高塔。选择职业，一层层向上攀登，结识同伴、学习技能。每个选择都可能改变故事的文字RPG。进度会自动保存。", "points": ["耐读而厚重的故事与选项", "用职业、技能和同伴打造自己的组合", "自动存档，随时继续"]}}}, {"id": "lantern", "title": "등불지기: 잔향의 탑", "desc": "동료를 모아 둘이 함께 탑을 오르는 협동 RPG", "cat": "rpg", "tags": ["가로 화면"], "pad": false, "c": "rgb(156,200,189)", "hero": true, "mb": "12.7MB", "frame": null, "online": "협동", "about": "시간이 멈춘 잔향의 탑, 그 아래 작은 등불 여관. 여관에서 동료를 모아 원정을 떠나고, 동료들의 멈춘 이야기를 되찾아 주세요. 혼자 해도 되고, 친구와 온라인으로 둘이 함께 탑을 올라도 돼요.", "points": ["숨겨진 동료까지 25명 넘는 유니크 동료 수집과 각성", "보호막·광폭화·지휘 등 적 패턴을 읽는 전략 전투", "친구와 둘이 하는 온라인 협동 모드"], "tr": {"en": {"title": "Lanternkeeper: Tower of Echoes", "desc": "A co-op RPG: gather companions and climb the tower together", "about": "Below the Tower of Echoes, where time stands still, sits a small lantern inn. Recruit companions there, set out on expeditions and help them recover their frozen stories. Play solo, or climb the tower together with a friend online.", "points": ["Collect and awaken more than 25 unique companions, including hidden ones", "Tactical battles where you read enemy shields, rages and commands", "Online co-op for two players"]}, "ja": {"title": "灯守り：残響の塔", "desc": "仲間を集めてふたりで塔を登る協力RPG", "about": "時の止まった残響の塔、その麓にある小さな灯火の宿。宿で仲間を集めて遠征に出かけ、仲間たちの止まった物語を取り戻しましょう。ひとりでも、友だちとオンラインでふたり一緒にも遊べます。", "points": ["隠れた仲間を含む25人以上のユニーク仲間の収集と覚醒", "シールド・狂暴化・指揮など敵のパターンを読む戦略バトル", "友だちとふたりで遊べるオンライン協力"]}, "zh": {"title": "守灯人：残响之塔", "desc": "召集同伴，两人一起登塔的合作RPG", "about": "时间静止的残响之塔下，有一家小小的灯火旅馆。在旅馆召集同伴出发远征，帮他们找回停滞的故事。可以单人游玩，也可以和朋友在线两人一起登塔。", "points": ["收集并觉醒包括隐藏角色在内的25名以上独特同伴", "看穿护盾、狂暴、指挥等敌人模式的策略战斗", "与朋友两人在线合作"]}}}, {"id": "observatory", "title": "마지막 관측소", "desc": "낮에는 캐고 밤에는 막는 채굴 디펜스", "cat": "strategy", "tags": [], "pad": true, "c": "rgb(200,200,190)", "hero": false, "mb": "233KB", "frame": {"portrait": 1, "lw": 430}, "online": "", "about": "하늘이 어두워진 지 40일째. 낮에는 관측소 아래 땅을 파서 자원을 캐고, 밤이면 몰려오는 그림자들로부터 돔을 지켜요. 땅속 깊이 묻힌 봉인 챔버와 지난 문명의 기록도 기다리고 있어요.", "points": ["채굴과 디펜스를 오가는 낮·밤 순환", "돔과 무기를 골라 키우는 성장 요소", "땅속에서 찾는 장치 상자와 기록들"], "tr": {"en": {"title": "The Last Observatory", "desc": "Mine by day, defend by night", "about": "Day 40 since the sky went dark. By day, dig beneath the observatory for resources. By night, defend the dome from the shadows that swarm in. Sealed chambers and records of a lost civilization wait deep underground.", "points": ["A day and night cycle of mining and defense", "Choose and upgrade your dome and weapons", "Device crates and records to discover underground"]}, "ja": {"title": "最後の観測所", "desc": "昼は掘って、夜は守る採掘ディフェンス", "about": "空が暗くなって40日目。昼は観測所の下を掘って資源を集め、夜は押し寄せる影からドームを守ります。地中深くには封印された部屋と、失われた文明の記録が眠っています。", "points": ["採掘と防衛を行き来する昼夜のサイクル", "ドームと武器を選んで育てる成長要素", "地中で見つかる装置の箱と記録"]}, "zh": {"title": "最后的观测站", "desc": "白天挖矿，夜晚防守的采矿塔防", "about": "天空变暗的第40天。白天在观测站下方挖掘资源，夜晚保护穹顶抵御蜂拥而来的阴影。地下深处还埋着封印的密室和失落文明的记录。", "points": ["采矿与防守交替的昼夜循环", "选择并强化穹顶与武器的成长要素", "在地下发现的装置箱和记录"]}}}, {"id": "cyberloop", "title": "CYBER LOOP", "desc": "네온 도시를 지키는 타워 디펜스", "cat": "strategy", "tags": ["가로 화면"], "pad": false, "c": "rgb(92,138,200)", "hero": false, "mb": "208KB", "frame": null, "online": "", "about": "네온으로 빛나는 사이버 도시의 코어를 지켜요. 타워를 짓고 진화시키며 해킹·은신·비행 적을 막아 내세요. 개성 강한 보스와 영구 연구 트리가 있어 한 판 한 판 더 단단해지는 재미가 있어요.", "points": ["Lv.3에서 두 갈래로 갈라지는 타워 진화", "궤도 폭격·EMP 같은 지원 스킬과 은신 적 대응", "3단계로 진화하는 최종 보스까지 이어지는 캠페인"], "tr": {"en": {"title": "CYBER LOOP", "desc": "Tower defense to protect a neon city", "about": "Protect the core of a neon-lit cyber city. Build and evolve towers to stop hacking, stealth and flying enemies. Distinctive bosses and a permanent research tree make you stronger with every run.", "points": ["Towers that branch into two evolutions at Lv.3", "Orbital strikes, EMPs and ways to counter stealth enemies", "A campaign ending with a three-phase final boss"]}, "ja": {"title": "CYBER LOOP", "desc": "ネオンの街を守るタワーディフェンス", "about": "ネオンに輝くサイバー都市のコアを守りましょう。タワーを建てて進化させ、ハッキング・ステルス・飛行する敵を防ぎます。個性的なボスと永続研究ツリーで、プレイするたびに強くなれます。", "points": ["Lv.3で2方向に分かれるタワー進化", "軌道爆撃やEMPなどの支援スキルとステルス対策", "3段階に進化するラスボスまで続くキャンペーン"]}, "zh": {"title": "CYBER LOOP", "desc": "守护霓虹都市的塔防游戏", "about": "守护霓虹闪烁的赛博都市核心。建造并进化防御塔，挡住会入侵、隐身和飞行的敌人。个性十足的首领和永久研究树，让你每局都更强。", "points": ["Lv.3时分为两条路线的防御塔进化", "轨道轰炸、EMP等支援技能与隐身敌人对策", "直到三阶段进化最终首领的战役"]}}}, {"id": "striker", "title": "머지 스트라이커", "desc": "부품을 합쳐 비행선을 만들고 탄막 속으로 출격", "cat": "strategy", "tags": ["세로 화면"], "pad": false, "c": "rgb(183,189,200)", "hero": false, "mb": "629KB", "frame": {"portrait": 1, "lw": 430}, "online": "", "about": "부품을 합쳐 더 강한 부품으로! 비행선을 꾸리고 탄막 속으로 출격하는 슈팅 게임이에요. 손가락으로 끌면 그만큼 비행선이 따라와서 폰에서도 정밀하게 피할 수 있어요. 돈을 모아 새 비행선을 사면, 이전 배의 부품이 영구 보너스로 남아요.", "points": ["같은 부품끼리 합치는 머지 성장", "폰은 드래그, PC는 방향키로 즐기는 탄막 슈팅", "필살기·전투 아이템·전설 무기"], "tr": {"en": {"title": "Merge Striker", "desc": "Merge parts into a starship and fly into the bullet storm", "about": "Merge parts into stronger parts! Build your starship and launch into a storm of bullets. Your ship follows your finger exactly as far as you drag, so you can dodge precisely even on a phone. Buy a new ship and the parts from your old one become a permanent bonus.", "points": ["Merge-based upgrades: combine matching parts", "Bullet-hell shooting with drag on phones and arrow keys on PC", "Special attacks, battle items and legendary weapons"]}, "ja": {"title": "マージストライカー", "desc": "パーツを合成して飛行船を作り、弾幕の中へ出撃", "about": "同じパーツを合わせてもっと強いパーツに！飛行船を組み上げ、弾幕の中へ出撃するシューティングです。指でドラッグした分だけ船が動くので、スマホでも精密に避けられます。お金を貯めて新しい船を買うと、前の船のパーツが永続ボーナスになります。", "points": ["同じパーツを合わせて強くなるマージ成長", "スマホはドラッグ、PCは方向キーで遊ぶ弾幕シューティング", "必殺技・戦闘アイテム・伝説の武器"]}, "zh": {"title": "合成突击者", "desc": "合成零件打造飞船，冲进弹幕", "about": "把相同的零件合成更强的零件！打造你的飞船，冲进弹幕之中。手指拖多远，飞船就跟多远，在手机上也能精准闪避。攒钱买新飞船时，旧船的零件会变成永久加成。", "points": ["合成相同零件变强的合成成长", "手机拖动、电脑方向键操作的弹幕射击", "必杀技、战斗道具和传说武器"]}}}, {"id": "ttungnyang", "title": "뚱냥대도", "desc": "고양이가 냉장고 츄르를 터는 잠입 퍼즐", "cat": "puzzle", "tags": [], "pad": true, "c": "rgb(200,183,168)", "hero": false, "mb": "369KB", "frame": null, "online": "", "about": "뚱뚱한 고양이 대도가 냉장고 속 츄르를 노려요. 집사들의 시야를 피해 한 칸씩 움직이는 턴제 잠입 퍼즐이에요. 야옹 소리와 털뭉치로 시선을 돌리고, 레이저와 철망을 지나 멸치까지 챙겨 보세요.", "points": ["한 칸, 한 턴씩 생각하는 잠입 퍼즐", "야옹·털뭉치·쥐돌이로 시선 끌기", "무르기와 다시 하기로 부담 없이 도전"], "tr": {"en": {"title": "Chubby Cat Burglar", "desc": "A stealth puzzle: a cat raids the fridge for treats", "about": "A chubby cat burglar has its eyes on the treats in the fridge. In this turn-based stealth puzzle you move one tile at a time and stay out of the humans' sight. Meow and toss hairballs to distract them, slip past lasers and fences, and grab the anchovies too.", "points": ["A stealth puzzle where every tile and turn counts", "Distract with meows, hairballs and toy mice", "Undo and retry freely"]}, "ja": {"title": "ぽっちゃり怪盗ニャン", "desc": "ネコが冷蔵庫のおやつを狙う潜入パズル", "about": "ぽっちゃりネコの大泥棒が、冷蔵庫の中のおやつを狙っています。人間の視線を避けて1マスずつ動くターン制の潜入パズル。ニャーと鳴いたり毛玉を投げたりして気をそらし、レーザーや金網をくぐり抜けて煮干しも集めましょう。", "points": ["1マス1ターンずつ考える潜入パズル", "鳴き声・毛玉・ネズミのおもちゃで気をそらす", "やり直しと戻すで気軽に挑戦"]}, "zh": {"title": "胖猫大盗", "desc": "猫咪偷冰箱零食的潜入解谜", "about": "一只胖胖的猫咪大盗盯上了冰箱里的零食。这是一款避开人类视线、一格一格移动的回合制潜入解谜。用喵叫和毛球引开注意，穿过激光和铁网，顺便把小鱼干也带走吧。", "points": ["每一格每一回合都要思考的潜入解谜", "用喵叫、毛球和玩具老鼠转移视线", "可悔步、可重来，轻松挑战"]}}}, {"id": "tapjigi", "title": "탑지기의 이사", "desc": "주민이 사는 채로 탑을 옮기는 하노이 퍼즐", "cat": "puzzle", "tags": [], "pad": false, "c": "rgb(116,108,200)", "hero": false, "mb": "64KB", "frame": null, "online": "", "about": "주민이 사는 탑을 통째로 옮겨야 해요. 큰 층은 작은 층 위에 설 수 없다는 하노이의 탑 규칙에 유리층, 해와 달, 수 제한 같은 장치가 더해져요. 이사 때마다 주민들이 남기는 엉뚱한 민원도 읽어 보세요.", "points": ["하노이의 탑에 새 규칙을 더한 퍼즐", "금이 가는 유리층, 자리를 바꾸는 해와 달", "이사할 때마다 쌓이는 주민들의 한마디"], "tr": {"en": {"title": "The Tower Keeper's Move", "desc": "A Tower of Hanoi puzzle: move the tower with the residents still inside", "about": "You have to move an entire tower, residents and all. On top of the Tower of Hanoi rule that a bigger floor can't sit on a smaller one, there are glass floors, a sun and moon, and move limits. Don't miss the residents' odd complaints after each move.", "points": ["The Tower of Hanoi with new rules", "Glass floors that crack, a sun and moon that swap places", "A line from the residents after every move"]}, "ja": {"title": "塔守りの引っ越し", "desc": "住人ごと塔を運ぶハノイの塔パズル", "about": "住人が暮らしたまま、塔をまるごと引っ越しさせます。大きな階は小さな階の上に置けないというハノイの塔のルールに、ガラスの階や太陽と月、手数制限などの仕掛けが加わります。引っ越しのたびに住人が残すおかしな苦情も読んでみてください。", "points": ["ハノイの塔に新ルールを加えたパズル", "ひびが入るガラスの階、入れ替わる太陽と月", "引っ越しのたびに届く住人のひとこと"]}, "zh": {"title": "守塔人的搬家", "desc": "连同居民一起搬塔的汉诺塔解谜", "about": "要把住着居民的整座塔搬走。在“大层不能放在小层上”的汉诺塔规则之上，还加入了玻璃层、日月交替和步数限制等机关。每次搬家后居民留下的奇怪投诉也别错过。", "points": ["加入新规则的汉诺塔解谜", "会裂开的玻璃层，会互换位置的太阳和月亮", "每次搬家后居民的一句话"]}}}, {"id": "hwanmun", "title": "환문 공방", "desc": "고리로 묶은 것은 고리로 푸는 링 퍼즐", "cat": "puzzle", "tags": [], "pad": false, "c": "rgb(200,190,179)", "hero": false, "mb": "116KB", "frame": null, "online": "", "about": "고리로 묶은 것은 고리로 풀어야 해요. 서로 꿰인 쇠고리를 돌리고 비켜 주며 하나씩 떼어 내는 링 퍼즐이에요. 녹슨 고리, 톱니로 이어진 고리, 벽에 박힌 고리까지 공방에 들어온 의뢰를 풀어 보세요.", "points": ["톡 누르거나 빙 돌려 푸는 직관적인 조작", "순서가 곧 답인 연결 고리 퍼즐", "의뢰마다 담긴 작은 사연"], "tr": {"en": {"title": "Ring Gate Workshop", "desc": "A ring puzzle: what rings bind, rings must unbind", "about": "What was bound with rings must be unbound with rings. Rotate interlocked iron rings and slide them free one by one. Rusted rings, geared rings, rings fixed to the wall: solve every commission that comes into the workshop.", "points": ["Intuitive controls: tap or spin to rotate", "Linked-ring puzzles where the order is the answer", "A small story behind each commission"]}, "ja": {"title": "環門工房", "desc": "輪で結んだものは輪でほどくリングパズル", "about": "輪で結んだものは輪でほどかなくてはなりません。絡み合った鉄の輪を回してずらし、ひとつずつ外していくリングパズルです。錆びた輪、歯車でつながった輪、壁に埋まった輪まで、工房に届いた依頼を解きましょう。", "points": ["タップまたは回して解く直感的な操作", "順番こそが答えになる知恵の輪パズル", "依頼ごとの小さな物語"]}, "zh": {"title": "环门工坊", "desc": "环环相扣，以环解环的九连环解谜", "about": "用环绑住的东西，就要用环来解开。转动并错开相互套住的铁环，一个个取下来。生锈的环、齿轮相连的环、嵌在墙上的环，解开工坊收到的每一份委托吧。", "points": ["点按或拖动旋转的直观操作", "顺序就是答案的连环解谜", "每份委托背后的小故事"]}}}, {"id": "bell13", "title": "열세 번째 종", "desc": "사라진 아이를 찾는 미스터리 퍼즐", "cat": "puzzle", "tags": [], "pad": false, "c": "rgb(102,105,200)", "hero": false, "mb": "285KB", "frame": null, "online": "", "about": "시계탑 마을에서 아이가 사라졌어요. 남겨진 일지와 엽서, 찢어진 메모를 따라가며 물통 퍼즐, 도르래 저울 같은 장치를 풀어요. 마을 사람들이 일 년 동안 지켜 온 비밀이 하나씩 드러나는 미스터리 퍼즐이에요.", "points": ["단서를 모아 진실에 다가가는 추리", "물통·저울 등 머리를 쓰는 장치 퍼즐", "마지막에 밝혀지는 열세 번째 종의 의미"], "tr": {"en": {"title": "The Thirteenth Bell", "desc": "A mystery puzzle: find the child who vanished", "about": "A child has gone missing from a clock tower town. Follow the journals, postcards and torn notes left behind, and solve devices like water jugs and pulley scales. A mystery puzzle where a secret the townspeople kept for a whole year slowly comes to light.", "points": ["Deduction: gather clues and get closer to the truth", "Brain-teasing devices like water jugs and scales", "The meaning of the thirteenth bell, revealed at the end"]}, "ja": {"title": "十三番目の鐘", "desc": "消えた子どもを探すミステリーパズル", "about": "時計塔の町で子どもが姿を消しました。残された日誌や絵はがき、破れたメモをたどりながら、水がめや滑車の天秤などの仕掛けを解きます。町の人々が一年間守ってきた秘密が少しずつ明らかになるミステリーパズルです。", "points": ["手がかりを集めて真相に迫る推理", "水がめや天秤など頭を使う仕掛けパズル", "最後に明かされる十三番目の鐘の意味"]}, "zh": {"title": "第十三声钟", "desc": "寻找失踪孩子的悬疑解谜", "about": "钟楼小镇上，一个孩子失踪了。顺着留下的日志、明信片和撕碎的纸条，解开水桶、滑轮秤等机关。镇上居民守护了一整年的秘密将逐渐浮出水面。", "points": ["收集线索、接近真相的推理", "水桶、秤等烧脑的机关解谜", "最后揭晓的第十三声钟的意义"]}}}, {"id": "geom", "title": "검 두고 왔다", "desc": "맨손 용사에게 시간 안에 물건 조합해주기", "cat": "casual", "tags": [], "pad": false, "c": "rgb(197,200,191)", "hero": false, "mb": "413KB", "frame": null, "online": "", "about": "검을 집에 두고 온 용사가 맨손으로 탐관오리 집에 쳐들어갔어요! 주문서대로 재료를 눌러 용사가 외치는 물건을 시간 안에 만들어 주세요. 숨바꼭질, 씨름, 눈싸움 같은 웃긴 미니게임도 줄줄이 이어져요.", "points": ["짧고 빠르게 즐기는 조합 미니게임", "엉뚱한 상황이 이어지는 코믹한 전개", "조작이 쉬워 누구나 한 판"], "tr": {"en": {"title": "Forgot My Sword", "desc": "Craft items in time for a bare-handed hero", "about": "A hero who left his sword at home has stormed a corrupt official's house bare-handed! Tap the ingredients from the order card and craft whatever he shouts for before time runs out. Silly minigames like hide-and-seek, wrestling and staring contests follow one after another.", "points": ["Short, fast crafting minigames", "Comic situations one after another", "Easy controls anyone can pick up"]}, "ja": {"title": "剣、忘れてきた", "desc": "素手の勇者に、制限時間内にアイテムを作ってあげよう", "about": "剣を家に忘れた勇者が、素手で悪代官の屋敷に乗り込んだ！注文カードどおりに材料をタップして、勇者が叫ぶアイテムを時間内に作ってあげましょう。かくれんぼ、相撲、にらめっこなど、おかしなミニゲームも次々に続きます。", "points": ["短くテンポよく遊べる合成ミニゲーム", "とんでもない展開が続くコミカルなストーリー", "誰でもすぐ遊べるかんたん操作"]}, "zh": {"title": "剑忘带了", "desc": "在限时内为赤手空拳的勇者做出道具", "about": "把剑忘在家里的勇者，赤手空拳闯进了贪官的宅子！按照订单卡依次点选材料，在时间内做出勇者喊着要的道具吧。捉迷藏、摔跤、瞪眼比赛等搞笑小游戏接连登场。", "points": ["短小快节奏的合成小游戏", "离谱情节接连不断的搞笑展开", "人人都能上手的简单操作"]}}}, {"id": "elevator", "title": "올라가요? 내려가요!", "desc": "수상한 12층 빌딩 엘리베이터 운행관리", "cat": "casual", "tags": [], "pad": false, "c": "rgb(163,189,200)", "hero": false, "mb": "148KB", "frame": null, "online": "", "about": "수상한 12층 빌딩의 엘리베이터 운행을 맡았어요. 방귀 아저씨, 버튼 장난치는 초딩, 고릴라, 외계인까지 별난 손님들을 원하는 층에 내려 주세요. 손님 인내심과 팁 사이에서 동선을 짜는 경영 게임이에요.", "points": ["손님마다 다른 특성과 웃긴 사건", "신형 A호기와 구형 화물 B호기 함께 운행", "날마다 열리는 새 층과 새 손님"], "tr": {"en": {"title": "Going Up? Going Down!", "desc": "Run the elevators of a strange 12-floor building", "about": "You're in charge of the elevators in a suspicious 12-floor building. Get quirky passengers, from a gassy man and a button-mashing kid to a gorilla and an alien, to their floors. A management game about planning routes between patience and tips.", "points": ["Every passenger has quirks and funny events", "Run the new A car and the old freight B car together", "New floors and new passengers every day"]}, "ja": {"title": "上ですか？下ですか！", "desc": "怪しい12階建てビルのエレベーター運行管理", "about": "怪しい12階建てビルのエレベーター運行を任されました。おならおじさん、ボタンをいたずらする小学生、ゴリラ、宇宙人まで、変わったお客さんを目的の階へ送り届けましょう。お客さんの我慢とチップのあいだで動線を組む経営ゲームです。", "points": ["お客さんごとに違う特徴と笑える出来事", "新型A号機と旧型貨物B号機を同時運行", "日ごとに開放される新しい階と新しいお客さん"]}, "zh": {"title": "上楼吗？下楼！", "desc": "可疑的12层大楼电梯运营管理", "about": "你负责一栋可疑的12层大楼的电梯运营。放屁大叔、乱按按钮的小学生、大猩猩，甚至外星人，把这些古怪乘客送到他们想去的楼层吧。这是一款在乘客耐心和小费之间安排路线的经营游戏。", "points": ["每位乘客都有不同特点和搞笑事件", "新型A号梯与旧式货运B号梯同时运行", "每天开放新楼层和新乘客"]}}}, {"id": "nakseok", "title": "낙석: 전술 알까기", "desc": "돌을 튕겨 상대 돌을 판 밖으로. 친구와 온라인 대전", "cat": "board", "tags": [], "pad": false, "c": "rgb(214,170,110)", "hero": false, "mb": "73KB", "frame": null, "online": "대전", "about": "돌을 손가락으로 튕겨 상대 돌을 판 밖으로 밀어내요. 경기 전에 내 돌을 몰래 배치하고, 빙판·모래·석주가 있는 경기장에서 각도 싸움을 벌여요. 한 기기에서 둘이 해도 되고, 방 번호로 친구와 온라인 대전도 돼요.", "points": ["상대가 모르게 하는 비공개 배치", "6개 경기장, 반사와 미끄러짐을 쓰는 전술", "가입 없이 방 번호로 온라인 대전"], "tr": {"en": {"title": "Falling Stones: Tactical Flick", "desc": "Flick stones to knock your opponent's off the board. Online play with friends", "about": "Flick your stones to knock your opponent's stones off the board. Secretly place your stones before the match, then battle over angles in arenas with ice, sand and pillars. Play two players on one device, or online with a friend using a room number.", "points": ["Hidden placement your opponent can't see", "Six arenas and tactics with bounces and slides", "Online matches with a room number, no sign-up"]}, "ja": {"title": "落石：戦術おはじき", "desc": "石をはじいて相手の石を盤の外へ。友だちとオンライン対戦", "about": "石を指ではじいて、相手の石を盤の外へ押し出します。試合前に自分の石をこっそり配置し、氷・砂・石柱のある競技場で角度の勝負。1台でふたりでも、部屋番号で友だちとオンライン対戦もできます。", "points": ["相手に見えない秘密の配置", "6つの競技場と、反射や滑りを使う戦術", "登録不要、部屋番号でオンライン対戦"]}, "zh": {"title": "落石：战术弹子", "desc": "弹开棋子，把对手的子推出棋盘。可与朋友在线对战", "about": "用手指弹动棋子，把对手的棋子推出棋盘。比赛前偷偷布置自己的棋子，在有冰面、沙地和石柱的场地里比拼角度。可以一台设备两人玩，也可以用房间号和朋友在线对战。", "points": ["对手看不到的秘密布阵", "6个场地，利用反弹和滑行的战术", "无需注册，凭房间号在线对战"]}}}, {"id": "gomoku", "title": "오목 · 한 수의 깊이", "desc": "AI 네 단계와 겨루거나 친구와 온라인 대국", "cat": "board", "tags": [], "pad": false, "c": "rgb(200,170,120)", "hero": false, "mb": "74KB", "frame": null, "online": "대전", "about": "가로, 세로, 대각선 중 한 줄로 다섯 돌을 먼저 놓으면 이겨요. 입문부터 최상급까지 네 단계 AI와 겨루거나, 한 기기에서 둘이, 또는 방 번호로 친구와 온라인 대국을 할 수 있어요. 전적은 브라우저에 저장돼요.", "points": ["입문·보통·고수·최상급 네 단계 AI", "한 기기 2인 대국과 온라인 친구 대전", "무르기와 착수 기록으로 복기"], "tr": {"en": {"title": "Gomoku: Depth of a Move", "desc": "Play four levels of AI or a friend online", "about": "Be the first to line up five stones horizontally, vertically or diagonally. Play against AI at four levels from beginner to master, two players on one device, or online with a friend using a room number. Your record is saved in your browser.", "points": ["Four AI levels: beginner, normal, expert, master", "Two players on one device or online with a friend", "Undo and move history for review"]}, "ja": {"title": "五目並べ・一手の深み", "desc": "4段階のAIと対戦、または友だちとオンライン対局", "about": "縦・横・斜めのどれかに5つの石を先に並べたら勝ち。入門から最上級まで4段階のAIと対戦したり、1台でふたりで、または部屋番号で友だちとオンライン対局ができます。戦績はブラウザに保存されます。", "points": ["入門・普通・上級・最上級の4段階AI", "1台でふたり対局とオンラインの友だち対戦", "待ったと棋譜で振り返り"]}, "zh": {"title": "五子棋·一手之深", "desc": "挑战4级AI或与朋友在线对弈", "about": "横、竖、斜任意方向先连成五子即获胜。可以挑战从入门到大师的4级AI，也可以一台设备两人对弈，或用房间号和朋友在线对局。战绩保存在浏览器中。", "points": ["入门、普通、高手、大师4级AI", "单机双人对弈与在线好友对战", "悔棋与棋谱回顾"]}}}];
+const TOOLS=[];
+const HERO=["udeumji","ullim","redrain"];
+const CATS=[["all","전체"],["action","액션"],["rpg","모험 · RPG"],["strategy","전략 · 디펜스"],["puzzle","퍼즐 · 추리"],["casual","캐주얼 · 경영"],["board","보드 · 대전"]];
+const CATDESC={action:"손이 바빠지는 게임",rpg:"길게 빠져드는 이야기와 성장",strategy:"머리 쓰며 막고 키우기",puzzle:"천천히 풀어 보는 수수께끼",casual:"짧게 한 판, 가볍게",board:"AI나 친구와 한 판"};
+const NEWS=[
+ {d:"2026.11.14",k:"신작",g:"udeumji",t:"천 년 나무를 오르는 「우듬지」",p:"가시와 버섯, 덩굴 승강대를 넘어 꼭대기까지. 패드로도 할 수 있어요."},
+ {d:"2026.11.14",k:"신작",g:"ullim",t:"받아내고 흘리는 결투 「울림」",p:"열두 문의 고수와 겨루는 1대1. 흰 섬광은 막고, 붉은 위(危)는 흘려요."}
+];
+/* ---------- 언어 (한국어 · English · 日本語 · 中文) ---------- */
+const LANGS=[["ko","한국어"],["en","English"],["ja","日本語"],["zh","中文"]];
+const I18N={
+en:{"게임":"Games","소식":"News","온라인":"Online","소개":"About","설치 없이 · 브라우저에서":"No install · In your browser","전체":"All","액션":"Action","모험 · RPG":"Adventure · RPG","전략 · 디펜스":"Strategy · Defense","퍼즐 · 추리":"Puzzle · Mystery","캐주얼 · 경영":"Casual · Management","보드 · 대전":"Board · Versus",
+ "손이 바빠지는 게임":"Games that keep your hands busy","길게 빠져드는 이야기와 성장":"Long stories and growth to sink into","머리 쓰며 막고 키우기":"Think, defend and build up","천천히 풀어 보는 수수께끼":"Mysteries to solve at your own pace","짧게 한 판, 가볍게":"Quick, light rounds","AI나 친구와 한 판":"Play the AI or a friend",
+ "즐겨찾기":"Favorite","즐겨찾기 됨":"Favorited","♥ 즐겨찾기":"♥ Favorites","내 즐겨찾기":"My favorites","하트를 누른 게임이 여기 모여요. 이 기기에 저장돼요.":"Games you heart show up here. Saved on this device.","아직 즐겨찾기한 게임이 없어요. 게임 카드의 ♥를 눌러 보세요.":"No favorites yet. Tap the ♥ on a game card.",
+ "즐겨찾기에 담았어요":"Added to favorites","즐겨찾기에서 뺐어요":"Removed from favorites","온라인 대전":"Online versus","온라인 협동":"Online co-op","패드":"Gamepad","모바일":"Mobile","게임 수":"games",
+ "지금 하기":"Play now","자세히 보기":"Details","링크 보내기":"Share link","← 모든 게임":"← All games","새로 나옴 · 2026.11.14":"New · 2026.11.14","추천":"Featured","보기":"View",
+ "게임 소개":"About the game","How to play":"How to play","이렇게 즐겨요":"How it plays","플레이 환경":"Platforms","조작":"Controls","화면":"Screen","저장":"Saves","브라우저에 자동 저장":"Auto-saved in your browser","친구와 온라인":"Online with a friend",
+ "터치 · 키보드 · 패드":"Touch · Keyboard · Gamepad","터치 · 키보드":"Touch · Keyboard","세로 화면":"Portrait","가로 화면":"Landscape","가로 · 세로":"Landscape · Portrait",
+ "친구와 온라인으로 하는 법":"How to play online with a friend","가입 없이 방 번호 하나로 연결돼요":"Just a room number, no sign-up","자세히 →":"More →","게임 더 보기":"More games","전체 보기 →":"See all →","새 게임과 업데이트":"New games and updates","신작":"New",
+ "온라인으로 같이 하기":"Play online together","온라인으로 할 수 있는 게임":"Games you can play online","개인정보처리방침":"Privacy policy","문의":"Contact","둘러보기":"Explore","모든 게임":"All games","안내":"Info",
+ "한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.":"Small browser games made by one person. Play right away on phone or computer; progress is saved in your own browser.",
+ "불러오는 중…":"Loading…","설정":"Settings","닫기":"Close","소리":"Sound","언어":"Language","전체화면":"Fullscreen","게임 나가기":"Exit game","게임을 그만할까요?":"Quit the game?","진행은 이 브라우저에 저장돼요.":"Your progress is saved in this browser.","계속하기":"Keep playing","나가기":"Exit",
+ "끔":"Off","🔇 소리 켜기":"🔇 Unmute","🔈 음소거":"🔈 Mute","뒤로가기를 누르면 나갈 수 있어요":"Press Back to exit","링크를 복사했어요. 친구에게 붙여 넣어 보내 주세요.":"Link copied. Paste it to a friend.","같이 해 볼래?":"Want to play?",
+ "게임 안의 글은 아직 한국어예요. 차례로 번역하고 있어요.":"Text inside the games is still in Korean. We're translating them one by one.","언어를 바꿨어요":"Language changed","장르":"Genres"},
+ja:{"게임":"ゲーム","소식":"お知らせ","온라인":"オンライン","소개":"紹介","설치 없이 · 브라우저에서":"インストール不要 · ブラウザで","전체":"すべて","액션":"アクション","모험 · RPG":"冒険 · RPG","전략 · 디펜스":"戦略 · ディフェンス","퍼즐 · 추리":"パズル · 推理","캐주얼 · 경영":"カジュアル · 経営","보드 · 대전":"ボード · 対戦",
+ "손이 바빠지는 게임":"手がいそがしくなるゲーム","길게 빠져드는 이야기와 성장":"じっくり浸れる物語と成長","머리 쓰며 막고 키우기":"頭を使って守り、育てる","천천히 풀어 보는 수수께끼":"ゆっくり解く謎解き","짧게 한 판, 가볍게":"さくっと一回、気軽に","AI나 친구와 한 판":"AIや友だちと一局",
+ "즐겨찾기":"お気に入り","즐겨찾기 됨":"お気に入り済み","♥ 즐겨찾기":"♥ お気に入り","내 즐겨찾기":"マイお気に入り","하트를 누른 게임이 여기 모여요. 이 기기에 저장돼요.":"ハートを押したゲームがここに集まります。この端末に保存されます。","아직 즐겨찾기한 게임이 없어요. 게임 카드의 ♥를 눌러 보세요.":"まだお気に入りがありません。ゲームカードの♥を押してみてください。",
+ "즐겨찾기에 담았어요":"お気に入りに追加しました","즐겨찾기에서 뺐어요":"お気に入りから外しました","온라인 대전":"オンライン対戦","온라인 협동":"オンライン協力","패드":"パッド","모바일":"スマホ","게임 수":"本",
+ "지금 하기":"今すぐ遊ぶ","자세히 보기":"詳しく見る","링크 보내기":"リンクを送る","← 모든 게임":"← すべてのゲーム","새로 나옴 · 2026.11.14":"新作 · 2026.11.14","추천":"おすすめ","보기":"を見る",
+ "게임 소개":"ゲーム紹介","How to play":"How to play","이렇게 즐겨요":"遊びかた","플레이 환경":"対応環境","조작":"操作","화면":"画面","저장":"セーブ","브라우저에 자동 저장":"ブラウザに自動保存","친구와 온라인":"友だちとオンライン",
+ "터치 · 키보드 · 패드":"タッチ · キーボード · パッド","터치 · 키보드":"タッチ · キーボード","세로 화면":"縦画面","가로 화면":"横画面","가로 · 세로":"横 · 縦",
+ "친구와 온라인으로 하는 법":"友だちとオンラインで遊ぶ方法","가입 없이 방 번호 하나로 연결돼요":"登録不要、部屋番号ひとつでつながります","자세히 →":"詳しく →","게임 더 보기":"のゲームをもっと見る","전체 보기 →":"すべて見る →","새 게임과 업데이트":"新作とアップデート","신작":"新作",
+ "온라인으로 같이 하기":"オンラインで一緒に遊ぶ","온라인으로 할 수 있는 게임":"オンラインで遊べるゲーム","개인정보처리방침":"プライバシーポリシー","문의":"お問い合わせ","둘러보기":"見てまわる","모든 게임":"すべてのゲーム","안내":"ご案内",
+ "한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.":"ひとりで作っている小さなブラウザゲーム。スマホでもパソコンでもすぐ遊べて、進行はそれぞれのブラウザに保存されます。",
+ "불러오는 중…":"読み込み中…","설정":"設定","닫기":"閉じる","소리":"音量","언어":"言語","전체화면":"全画面","게임 나가기":"ゲームを終了","게임을 그만할까요?":"ゲームを終了しますか？","진행은 이 브라우저에 저장돼요.":"進行はこのブラウザに保存されます。","계속하기":"続ける","나가기":"終了",
+ "끔":"オフ","🔇 소리 켜기":"🔇 ミュート解除","🔈 음소거":"🔈 ミュート","뒤로가기를 누르면 나갈 수 있어요":"戻るボタンで終了できます","링크를 복사했어요. 친구에게 붙여 넣어 보내 주세요.":"リンクをコピーしました。友だちに貼り付けて送ってください。","같이 해 볼래?":"一緒に遊ばない？",
+ "게임 안의 글은 아직 한국어예요. 차례로 번역하고 있어요.":"ゲーム内の文章はまだ韓国語です。順番に翻訳しています。","언어를 바꿨어요":"言語を変更しました","장르":"ジャンル"},
+zh:{"게임":"游戏","소식":"动态","온라인":"在线","소개":"关于","설치 없이 · 브라우저에서":"免安装 · 浏览器即玩","전체":"全部","액션":"动作","모험 · RPG":"冒险 · RPG","전략 · 디펜스":"策略 · 塔防","퍼즐 · 추리":"解谜 · 推理","캐주얼 · 경영":"休闲 · 经营","보드 · 대전":"棋类 · 对战",
+ "손이 바빠지는 게임":"让双手忙起来的游戏","길게 빠져드는 이야기와 성장":"沉浸其中的故事与成长","머리 쓰며 막고 키우기":"动脑防守，步步成长","천천히 풀어 보는 수수께끼":"慢慢解开的谜题","짧게 한 판, 가볍게":"轻松来一局","AI나 친구와 한 판":"和AI或朋友来一局",
+ "즐겨찾기":"收藏","즐겨찾기 됨":"已收藏","♥ 즐겨찾기":"♥ 收藏","내 즐겨찾기":"我的收藏","하트를 누른 게임이 여기 모여요. 이 기기에 저장돼요.":"点了爱心的游戏会出现在这里，保存在本设备上。","아직 즐겨찾기한 게임이 없어요. 게임 카드의 ♥를 눌러 보세요.":"还没有收藏的游戏。点一下游戏卡片上的♥吧。",
+ "즐겨찾기에 담았어요":"已加入收藏","즐겨찾기에서 뺐어요":"已取消收藏","온라인 대전":"在线对战","온라인 협동":"在线合作","패드":"手柄","모바일":"手机","게임 수":"款",
+ "지금 하기":"立即开玩","자세히 보기":"查看详情","링크 보내기":"分享链接","← 모든 게임":"← 全部游戏","새로 나옴 · 2026.11.14":"新作 · 2026.11.14","추천":"推荐","보기":"查看",
+ "게임 소개":"游戏介绍","How to play":"How to play","이렇게 즐겨요":"玩法","플레이 환경":"支持平台","조작":"操作","화면":"画面","저장":"存档","브라우저에 자동 저장":"自动保存在浏览器","친구와 온라인":"与朋友在线",
+ "터치 · 키보드 · 패드":"触屏 · 键盘 · 手柄","터치 · 키보드":"触屏 · 键盘","세로 화면":"竖屏","가로 화면":"横屏","가로 · 세로":"横屏 · 竖屏",
+ "친구와 온라인으로 하는 법":"如何与朋友在线游玩","가입 없이 방 번호 하나로 연결돼요":"无需注册，一个房间号即可连接","자세히 →":"详细 →","게임 더 보기":"更多游戏","전체 보기 →":"查看全部 →","새 게임과 업데이트":"新游戏与更新","신작":"新作",
+ "온라인으로 같이 하기":"在线一起玩","온라인으로 할 수 있는 게임":"可在线游玩的游戏","개인정보처리방침":"隐私政策","문의":"联系我们","둘러보기":"浏览","모든 게임":"全部游戏","안내":"说明",
+ "한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.":"由一个人制作的小型浏览器游戏。手机和电脑都能直接玩，进度保存在各自的浏览器里。",
+ "불러오는 중…":"加载中…","설정":"设置","닫기":"关闭","소리":"音量","언어":"语言","전체화면":"全屏","게임 나가기":"退出游戏","게임을 그만할까요?":"要退出游戏吗？","진행은 이 브라우저에 저장돼요.":"进度已保存在此浏览器中。","계속하기":"继续玩","나가기":"退出",
+ "끔":"关","🔇 소리 켜기":"🔇 打开声音","🔈 음소거":"🔈 静音","뒤로가기를 누르면 나갈 수 있어요":"按返回键即可退出","링크를 복사했어요. 친구에게 붙여 넣어 보내 주세요.":"链接已复制，粘贴发给朋友吧。","같이 해 볼래?":"一起玩吗？",
+ "게임 안의 글은 아직 한국어예요. 차례로 번역하고 있어요.":"游戏内的文字目前仍是韩语，我们正在逐个翻译。","언어를 바꿨어요":"已切换语言","장르":"类型"}
+};
+/* 긴 안내 글: 언어별 통째로 */
+const BLK={
+ko:{steps:'<ol class="steps"><li><b>1</b><div><h3>방 만들기</h3><p>게임 메뉴의 <em>온라인 대전</em>(등불지기는 <em>둘이 하기</em>)에서 <em>방 만들기</em>를 누르면 방 번호가 생겨요.</p></div></li><li><b>2</b><div><h3>번호 알려 주기</h3><p>방 번호를 카톡이나 문자로 친구에게 보내요. 등불지기는 정한 비밀번호도 함께 알려 주세요.</p></div></li><li><b>3</b><div><h3>친구가 입장</h3><p>친구도 같은 게임을 열고 번호를 넣은 뒤 <em>입장하기</em>(또는 <em>방 들어가기</em>). 연결되면 바로 시작해요.</p></div></li></ol>',
+ tips:'<h2>알아 두면 좋아요</h2><ul><li>방을 만든 사람의 화면이 경기를 진행해요. 방장이 게임 창을 닫거나 다른 앱으로 오래 나가면 방이 끝나요.</li><li>서로 다른 와이파이, LTE·5G에서도 돼요. 회사·학교처럼 막힌 인터넷에서는 연결이 안 될 수 있어요.</li><li>연결이 안 되면 둘 다 새로고침한 뒤 방을 새로 만들어 보세요.</li><li>회원 가입이나 로그인은 필요 없어요. 대화 기능은 없고, 게임 내용은 어디에도 저장되지 않아요.</li></ul>',
+ onlineIntro:"<p>아래 게임은 친구와 각자 폰이나 컴퓨터로 함께 할 수 있어요. 가입이나 설치는 필요 없어요.</p>",
+ about:"<p>완두콩 게임은 한 사람이 만드는 작은 브라우저 게임 모음이에요. 설치 없이 폰이나 컴퓨터에서 바로 할 수 있고, 진행은 각자 브라우저에 저장돼요.</p><p>새 게임이 나오거나 업데이트가 있으면 소식에 올려요.</p>",
+ contact:"<p>게임 오류, 건의, 그 밖의 문의는 아래 이메일로 보내 주세요. 어떤 기기(폰 기종, 브라우저)에서 어떤 게임을 하다가 생긴 일인지 적어 주시면 빨리 고칠 수 있어요.</p>"},
+en:{steps:'<ol class="steps"><li><b>1</b><div><h3>Create a room</h3><p>In the game menu, choose <em>Online</em> (in Lanternkeeper, <em>Play together</em>) and press <em>Create room</em>. You\'ll get a room number.</p></div></li><li><b>2</b><div><h3>Share the number</h3><p>Send the room number to your friend by message. For Lanternkeeper, share the password you set too.</p></div></li><li><b>3</b><div><h3>Your friend joins</h3><p>Your friend opens the same game, enters the number and presses <em>Join</em>. The match starts as soon as you connect.</p></div></li></ol>',
+ tips:'<h2>Good to know</h2><ul><li>The host\'s screen runs the match. If the host closes the game or leaves the app for long, the room ends.</li><li>Works across different Wi-Fi and mobile networks. Restricted networks such as offices or schools may block the connection.</li><li>If it won\'t connect, both of you refresh and create a new room.</li><li>No sign-up or login needed. There is no chat, and nothing about the match is stored anywhere.</li></ul><p style="color:var(--dim)">The game menus themselves are still in Korean.</p>',
+ onlineIntro:"<p>These games can be played together with a friend, each on your own phone or computer. No sign-up or install needed.</p>",
+ about:"<p>Wandookong Games is a small collection of browser games made by one person. Play instantly on your phone or computer with no install; your progress is saved in your own browser.</p><p>New games and updates are posted in News.</p>",
+ contact:"<p>For bugs, suggestions or anything else, please email us below. Telling us your device (phone model, browser) and the game helps us fix things quickly.</p>"},
+ja:{steps:'<ol class="steps"><li><b>1</b><div><h3>部屋を作る</h3><p>ゲームメニューの<em>オンライン対戦</em>（灯守りは<em>ふたりで遊ぶ</em>）で<em>部屋を作る</em>を押すと部屋番号が出ます。</p></div></li><li><b>2</b><div><h3>番号を伝える</h3><p>部屋番号をメッセージで友だちに送ります。灯守りは決めたパスワードも一緒に伝えてください。</p></div></li><li><b>3</b><div><h3>友だちが入室</h3><p>友だちも同じゲームを開き、番号を入れて<em>入室</em>。つながるとすぐに始まります。</p></div></li></ol>',
+ tips:'<h2>知っておくと便利</h2><ul><li>部屋を作った人の画面が試合を進めます。ホストがゲームを閉じたり長く別のアプリに移ると部屋が終わります。</li><li>別々のWi-Fiやモバイル回線でも遊べます。会社や学校などの制限されたネットワークではつながらないことがあります。</li><li>つながらない時は、ふたりとも再読み込みして部屋を作り直してください。</li><li>会員登録やログインは不要です。チャット機能はなく、試合内容はどこにも保存されません。</li></ul><p style="color:var(--dim)">ゲーム内のメニューはまだ韓国語です。</p>',
+ onlineIntro:"<p>次のゲームは、友だちとそれぞれのスマホやパソコンで一緒に遊べます。登録やインストールは不要です。</p>",
+ about:"<p>ワンドゥコン ゲームは、ひとりで作っている小さなブラウザゲーム集です。インストールなしでスマホやパソコンからすぐ遊べて、進行はそれぞれのブラウザに保存されます。</p><p>新作やアップデートはお知らせに載せます。</p>",
+ contact:"<p>不具合、ご要望、その他のお問い合わせは下のメールアドレスへお送りください。端末（機種・ブラウザ）とゲーム名を書いていただけると早く直せます。</p>"},
+zh:{steps:'<ol class="steps"><li><b>1</b><div><h3>创建房间</h3><p>在游戏菜单中选择<em>在线对战</em>（守灯人为<em>两人游玩</em>），点<em>创建房间</em>就会生成房间号。</p></div></li><li><b>2</b><div><h3>告诉朋友房间号</h3><p>把房间号用消息发给朋友。守灯人还要一起告诉对方你设的密码。</p></div></li><li><b>3</b><div><h3>朋友加入</h3><p>朋友打开同一款游戏，输入房间号后点<em>加入</em>。连接成功就立即开始。</p></div></li></ol>',
+ tips:'<h2>小贴士</h2><ul><li>由房主的画面主持对局。房主关闭游戏或长时间切到其他应用，房间就会结束。</li><li>不同的Wi-Fi或移动网络之间也能连接。公司、学校等受限网络可能无法连接。</li><li>连不上时，双方刷新后重新创建房间试试。</li><li>无需注册或登录。没有聊天功能，对局内容不会保存在任何地方。</li></ul><p style="color:var(--dim)">游戏内菜单目前仍是韩语。</p>',
+ onlineIntro:"<p>以下游戏可以和朋友各用自己的手机或电脑一起玩。无需注册或安装。</p>",
+ about:"<p>豌豆游戏是由一个人制作的小型浏览器游戏合集。无需安装，手机或电脑上直接就能玩，进度保存在各自的浏览器中。</p><p>新游戏和更新会发布在动态里。</p>",
+ contact:"<p>游戏错误、建议或其他问题，请发送邮件到下方地址。写明设备（手机型号、浏览器）和游戏名称，能帮我们更快修复。</p>"}
+};
+let LANG="ko";
+try{const s=localStorage.getItem("wd_lang");if(s&&I18N[s]||s==="ko")LANG=s;else{const n=(navigator.language||"ko").slice(0,2);LANG=n==="ko"?"ko":I18N[n]?n:"en";}}catch(e){}
+const T=s=>(LANG!=="ko"&&I18N[LANG]&&I18N[LANG][s])||s;
+const B=k=>(BLK[LANG]||BLK.ko)[k]||BLK.ko[k];
+const gT=(g,f)=>(LANG!=="ko"&&g.tr&&g.tr[LANG]&&g.tr[LANG][f])||g[f];
+function langSel(id){return '<select class="lang" id="'+id+'" aria-label="Language">'+LANGS.map(([k,n])=>'<option value="'+k+'"'+(k===LANG?' selected':'')+'>'+n+'</option>').join("")+'</select>';}
+function applyStatic(){
+  document.documentElement.lang=LANG==="zh"?"zh-CN":LANG;
+  document.querySelectorAll("[data-t]").forEach(e=>{e.textContent=T(e.dataset.t);});
+  document.querySelectorAll("[data-ta]").forEach(e=>{e.setAttribute("aria-label",T(e.dataset.ta));});
+  document.querySelectorAll("select.lang").forEach(s=>{s.value=LANG;});
+}
+function setLang(l){if(!(l==="ko"||I18N[l]))return;LANG=l;try{localStorage.setItem("wd_lang",l);}catch(e){}applyStatic();if(!current)route();else{drawVol();$("#gearTitle").textContent=gT(byId[current],"title");sendVol();}
+  if(l!=="ko")toast(T("게임 안의 글은 아직 한국어예요. 차례로 번역하고 있어요."));}
+
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+GAMES.forEach(g=>{g.card='img/'+g.id+'_card.webp';g.hero=g.hero?'img/'+g.id+'_hero.webp':null;});
+const byId=Object.fromEntries(GAMES.map(g=>[g.id,g]));
+const catName=k=>T((CATS.find(c=>c[0]===k)||["",""])[1]);
+const playI='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="M3 1.5v11l9-5.5z" fill="currentColor"/></svg>';
+let FAV=[];try{FAV=JSON.parse(localStorage.getItem("wd_fav")||"[]").filter(id=>byId[id]);}catch(e){FAV=[];}
+const HEART='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 4.5 6.8 4.5c2.1 0 3.6 1.1 4.4 2.5h1.6c.8-1.4 2.3-2.5 4.4-2.5 3.8 0 5.9 3.9 4.4 7.3C19.5 16.4 12 21 12 21z"/></svg>';
+function favBtn(id,big){const on=FAV.includes(id);return '<button class="fav'+(big?' big btn glass':'')+(on?' on':'')+'" data-fav="'+id+'" aria-pressed="'+on+'" aria-label="'+T("즐겨찾기")+'">'+HEART+(big?'<span>'+T(on?'즐겨찾기 됨':'즐겨찾기')+'</span>':'')+'</button>';}
+let cat="all";try{cat=localStorage.getItem("wd_cat")||"all";}catch(e){}
+if(cat!=="all"&&cat!=="fav"&&!CATS.some(c=>c[0]===cat))cat="all";
+
+function orient(g){return T(g.tags.includes("세로 화면")?"세로 화면":g.tags.includes("가로 화면")?"가로 화면":"가로 · 세로");}
+const PC_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M3 5h18v11H3zm2 2v7h14V7zM8 18h8v2H8z"/></svg>';
+const MO_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 2h10a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V3a1 1 0 0 1 1-1zm1 3v13h8V5zm4 14.2a.9.9 0 1 0 0 1.8.9.9 0 0 0 0-1.8z"/></svg>';
+const PAD_I='<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 7h10a5 5 0 0 1 4.9 6l-.8 4a2.5 2.5 0 0 1-4.3 1.2L14.6 16H9.4l-2.2 2.2A2.5 2.5 0 0 1 2.9 17l-.8-4A5 5 0 0 1 7 7zm0 3v1.2H5.8v1.6H7V14h1.6v-1.2h1.2v-1.6H8.6V10zm8.8 0a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm2 2a1 1 0 1 0 0 2 1 1 0 0 0 0-2z"/></svg>';
+function plat(g,big){return '<span class="pf">'+PC_I+'PC</span><span class="pf">'+MO_I+T("모바일")+'</span>'+(g.pad?'<span class="pf pad">'+PAD_I+T("패드")+'</span>':'');}
+function card(g){
+  return '<a class="card" href="#g-'+g.id+'" style="--glow:'+g.c+'"><div class="th"><img src="'+g.card+'" alt="" loading="lazy"><span class="play">'+playI+'</span>'+favBtn(g.id)+(g.online?'<span class="olb"><i></i>'+T("온라인 "+g.online)+'</span>':'')+'</div>'
+   +'<div class="cb"><h3>'+esc(gT(g,"title"))+'</h3><p>'+esc(gT(g,"desc"))+'</p><div class="m">'+plat(g)+'</div></div></a>';
+}
+function tabBar(){
+  const counts={};GAMES.forEach(g=>counts[g.cat]=(counts[g.cat]||0)+1);
+  const t=[["all",T("전체"),GAMES.length],["fav",T("♥ 즐겨찾기"),FAV.length]].concat(CATS.filter(([k])=>k!=="all"&&counts[k]).map(([k,n])=>[k,T(n),counts[k]]));
+  return '<nav class="gtabs" id="gtabs" aria-label="'+T("장르")+'">'+t.map(([k,n,c])=>'<button data-cat="'+k+'" class="'+(k===cat?"on":"")+(k==="fav"?" favtab":"")+'" aria-pressed="'+(k===cat)+'">'+n+'<span class="n">'+c+'</span></button>').join("")+'</nav>';
+}
+function shelves(){
+  if(cat==="fav")return '<section class="blk shelf"><div class="blk-h"><div><h2>'+T("내 즐겨찾기")+'</h2><p>'+T("하트를 누른 게임이 여기 모여요. 이 기기에 저장돼요.")+'</p></div></div>'
+    +(FAV.length?'<div class="grid">'+FAV.map(id=>card(byId[id])).join("")+'</div>':'<p class="empty">'+T("아직 즐겨찾기한 게임이 없어요. 게임 카드의 ♥를 눌러 보세요.")+'</p>')+'</section>';
+  return CATS.filter(([k])=>k!=="all"&&(cat==="all"||cat===k)&&GAMES.some(g=>g.cat===k)).map(([k,n])=>'<section class="blk shelf" id="c-'+k+'"><div class="blk-h"><div><h2>'+T(n)+'</h2><p>'+T(CATDESC[k]||"")+'</p></div></div><div class="grid">'+GAMES.filter(g=>g.cat===k).map(card).join("")+'</div></section>').join("");
+}
+function home(){
+  return '<section class="stage" aria-label="'+T("추천")+'"><div class="bg">'+HERO.map((id,i)=>'<img src="'+byId[id].hero+'" alt="" class="'+(i?"":"on")+'">').join("")+'</div>'
+   +'<div class="wrap"><div class="copy" id="copy"></div></div>'
+   +'<div class="picks" id="picks">'+HERO.map((id,i)=>'<button data-i="'+i+'" class="'+(i?"":"on")+'" aria-label="'+esc(gT(byId[id],"title"))+'"><span class="t"><img src="'+byId[id].card+'" alt=""></span><span class="bar"><i></i></span>'+esc(gT(byId[id],"title"))+'</button>').join("")+'</div></section>'
+   +'<div class="wrap">'+tabBar()+'<div id="shelves">'+shelves()+'</div>'
+   +'<section class="blk"><div class="blk-h"><div><h2>'+T("소식")+'</h2><p>'+T("새 게임과 업데이트")+'</p></div><a class="more" href="#news">'+T("전체 보기 →")+'</a></div>'+newsCards(NEWS)+'</section>'
+   +'</div>';
+}
+function newsCards(arr){return '<div class="news">'+arr.map(x=>{const g=byId[x.g];const tt=LANG==="ko"?x.t:gT(g,"title"),pp=LANG==="ko"?x.p:gT(g,"desc");return '<a class="post" href="#g-'+x.g+'"><div class="im"><img src="'+(g.hero||g.card)+'" alt="" loading="lazy"></div><div class="in"><div class="k"><b class="'+(x.k==="신작"?"":"up")+'">'+T(x.k)+'</b>'+x.d+'</div><h3>'+esc(tt)+'</h3><p>'+esc(pp)+'</p></div></a>';}).join("")+'</div>';}
+
+let hi=0,ht=null,paused=false;
+function heroCopy(i){
+  const g=byId[HERO[i]];
+  $("#copy").innerHTML='<span class="eyebrow">'+(i===0?T("새로 나옴 · 2026.11.14"):T("추천")+" · "+esc(catName(g.cat)))+'</span><h1>'+esc(gT(g,"title"))+'</h1><p>'+esc(gT(g,"desc"))+'</p>'
+   +'<div class="facts">'+plat(g)+'<span>'+orient(g)+'</span></div>'
+   +'<div class="btns"><button class="btn" data-play="'+g.id+'">'+playI+T("지금 하기")+'</button><a class="btn glass" href="#g-'+g.id+'">'+T("자세히 보기")+'</a></div>';
+  document.querySelectorAll(".stage .bg img").forEach((im,k)=>im.classList.toggle("on",k===i));
+  document.querySelectorAll("#picks button").forEach((b,k)=>{b.classList.toggle("on",k===i);const bar=b.querySelector(".bar i");bar.style.animation="none";void bar.offsetWidth;bar.style.animation="";});
+  bindPlay();
+}
+function startHero(){
+  clearInterval(ht);hi=0;heroCopy(0);
+  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll("#picks button").forEach(b=>b.onclick=()=>{hi=+b.dataset.i;heroCopy(hi);});
+  const st=$(".stage");st.onmouseenter=()=>{paused=true;$("#picks").classList.add("paused");};st.onmouseleave=()=>{paused=false;$("#picks").classList.remove("paused");};
+  if(!reduce)ht=setInterval(()=>{if(!paused&&!document.hidden){hi=(hi+1)%HERO.length;heroCopy(hi);}},8000);
+}
+function detail(id){
+  const g=byId[id];if(!g)return null;
+  const rel=GAMES.filter(x=>x.cat===g.cat&&x.id!==g.id).slice(0,4);
+  const big=g.hero||g.card;
+  const pts=gT(g,"points")||[];
+  const shots=[g.card,'img/'+g.id+'_s2.webp','img/'+g.id+'_s3.webp'];
+  const how=pts.length?'<section class="blk how"><div class="blk-h"><div><span class="eyebrow">How to play</span><h2>'+T("이렇게 즐겨요")+'</h2></div></div><div class="howg">'
+    +pts.map((p,i)=>'<figure class="hw'+(i===0?" wide":"")+'"><div class="im"><img src="'+shots[i%3]+'" alt="" loading="lazy"><span class="no">0'+(i+1)+'</span></div><figcaption><h3>'+esc(p)+'</h3></figcaption></figure>').join("")+'</div></section>':'';
+  return '<section class="dstage"><img src="'+big+'" alt="" class="'+(g.hero?"":"blur")+'"><div class="wrap">'
+   +'<div><a class="back" href="#home">'+T("← 모든 게임")+'</a><span class="eyebrow" style="margin-top:6px">'+esc(catName(g.cat))+'</span><div class="copy"><h1 style="font-size:clamp(36px,5.5vw,72px)">'+esc(gT(g,"title"))+'</h1><p>'+esc(gT(g,"desc"))+'</p>'
+   +'<div class="facts">'+plat(g)+(g.online?'<span class="pf ol"><i class="dot"></i>'+T("온라인 "+g.online)+'</span>':'')+'</div>'
+   +'<div class="btns"><button class="btn" data-play="'+g.id+'">'+playI+T("지금 하기")+'</button><button class="btn glass" data-share="'+g.id+'">'+T("링크 보내기")+'</button>'+favBtn(g.id,1)+'</div></div></div>'
+   +'<div class="shot"><img src="'+g.card+'" alt="'+esc(gT(g,"title"))+'"></div></div></section>'
+   +'<div class="wrap">'
+   +(g.about?'<section class="blk intro"><div class="ab"><span class="eyebrow">'+T("게임 소개")+'</span><p class="lead">'+esc(gT(g,"about"))+'</p></div>'
+     +'<dl class="spec"><div><dt>'+T("플레이 환경")+'</dt><dd>PC · '+T("모바일")+(g.pad?' · '+T("패드"):'')+'</dd></div><div><dt>'+T("조작")+'</dt><dd>'+T(g.pad?"터치 · 키보드 · 패드":"터치 · 키보드")+'</dd></div><div><dt>'+T("화면")+'</dt><dd>'+orient(g)+'</dd></div><div><dt>'+(g.online?T("온라인"):T("저장"))+'</dt><dd>'+(g.online?T("온라인 "+g.online):T("브라우저에 자동 저장"))+'</dd></div></dl></section>':'')
+   +how
+   +(g.online?'<section class="blk ohow"><div class="blk-h"><div><h2>'+T("친구와 온라인으로 하는 법")+'</h2><p>'+T("가입 없이 방 번호 하나로 연결돼요")+'</p></div><a class="more" href="#online">'+T("자세히 →")+'</a></div>'+B("steps")+'</section>':'')
+   +(rel.length?'<section class="blk"><div class="blk-h"><div><h2>'+(LANG==="ko"?esc(catName(g.cat))+' 게임 더 보기':LANG==="ja"?esc(catName(g.cat))+T("게임 더 보기"):T("게임 더 보기")+' · '+esc(catName(g.cat)))+'</h2></div></div><div class="grid">'+rel.map(card).join("")+'</div></section>':'')
+   +'</div>';
+}
+const PRIVACY="<p>완두콩 게임(이하 “사이트”)은 회원 가입이 없고, 이름이나 연락처 같은 개인정보를 직접 모으지 않아요.</p>"
+ +"<h2>브라우저에 저장되는 것</h2><p>게임 진행, 설정, 최고 기록은 여러분의 브라우저 저장소(localStorage, IndexedDB)에만 저장돼요. 이 정보는 사이트 운영자에게 보내지지 않고, 브라우저의 사이트 데이터를 지우면 함께 지워져요.</p>"
+ +"<h2>함께하기(온라인 협동) 기능</h2><p>일부 게임의 함께하기 기능은 두 기기를 직접 연결하기 위해 공개 연결 서버(PeerJS)를 거쳐요. 이때 연결에 필요한 기술 정보(IP 주소 등)가 그 서버에 잠깐 전달될 수 있어요. 게임 내용은 저장하지 않아요.</p>"
+ +"<h2>외부 서비스</h2><ul><li>글꼴: Google Fonts, jsDelivr에서 글꼴 파일을 불러와요.</li><li>호스팅: GitHub Pages에서 사이트를 제공하며, GitHub이 접속 기록을 보관할 수 있어요.</li></ul>"
+ +"<h2>광고와 쿠키</h2><p>사이트에 Google AdSense 광고가 붙으면, Google을 포함한 제3자 광고 업체가 쿠키를 사용해 이 사이트나 다른 사이트 방문 기록을 바탕으로 광고를 보여 줄 수 있어요. 맞춤 광고는 <a href=\"https://adssettings.google.com\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Google 광고 설정</a>에서 끌 수 있어요. 자세한 내용은 <a href=\"https://policies.google.com/technologies/ads?hl=ko\" target=\"_blank\" rel=\"noopener\" style=\"text-decoration:underline\">Google 광고 정책</a>을 참고해 주세요.</p>"
+ +"<h2>문의</h2><p>개인정보에 관한 문의는 <a href=\"#contact\" style=\"text-decoration:underline\">문의</a> 페이지의 이메일로 보내 주세요.</p><p style=\"color:var(--dim)\">시행일: 2026년 12월 1일</p>";
+function textPage(h,body){return '<div class="wrap"><section class="page"><span class="eyebrow">WANDOOKONG GAMES</span><h1 style="margin-top:14px">'+h+'</h1>'+body+'</section></div>';}
+function route(){
+  clearInterval(ht);
+  let h=(location.hash||"#home").slice(1);
+  if(current)return;
+  if(h.startsWith("play-")){const id=h.slice(5);h="g-"+id;try{history.replaceState(null,"","#g-"+id);}catch(e){}}
+  let html=null;
+  if(h.startsWith("g-"))html=detail(h.slice(2));
+  else if(h==="news")html='<div class="wrap" style="padding-top:120px"><div class="blk-h"><div><h2 style="font-size:40px">'+T("소식")+'</h2><p>'+T("새 게임과 업데이트")+'</p></div></div>'+newsCards(NEWS)+'</div>';
+  else if(h==="about")html=textPage(T("소개"),B("about"));
+  else if(h==="online"){const og=GAMES.filter(g=>g.online);html=textPage(T("온라인으로 같이 하기"),B("onlineIntro")+B("steps")+B("tips")+"<h2>"+T("온라인으로 할 수 있는 게임")+"</h2>")+'<div class="wrap"><div class="grid">'+og.map(card).join("")+'</div></div>';}
+  else if(h.startsWith("c-")){const k=h.slice(2);if(k==="fav"||CATS.some(c=>c[0]===k))cat=k;html=home();setTimeout(()=>{const el=$("#gtabs");if(el)el.scrollIntoView();},0);}
+  else if(h==="privacy")html=textPage(T("개인정보처리방침"),PRIVACY);
+  else if(h==="contact")html=textPage(T("문의"),B("contact")+"<p><b>문의 이메일은 곧 올려 둘게요.</b></p>");
+  if(!html){html=home();}
+  $("#view").innerHTML=html;
+  document.querySelectorAll("nav.main a").forEach(a=>a.classList.toggle("on",(a.dataset.nav==="home"&&(h==="home"||h.startsWith("g-")||!h))||a.dataset.nav===h));
+  if($("#picks"))startHero();
+  bindAll();window.scrollTo(0,0);onScroll();
+}
+function bindPlay(){
+  document.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>openGame(b.dataset.play));
+  document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>share(byId[b.dataset.share]));
+}
+function share(g){
+  const url=location.origin+location.pathname+"#g-"+g.id, text="「"+gT(g,"title")+"」 "+T("같이 해 볼래?")+" "+gT(g,"desc");
+  if(navigator.share){navigator.share({title:gT(g,"title"),text,url}).catch(()=>{});return;}
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast(T("링크를 복사했어요. 친구에게 붙여 넣어 보내 주세요.")),()=>toast(url));
+}
+/* ---------- 게임 실행 ---------- */
+const player=$("#player"),exitVeil=$("#exitVeil");
+let current=null,frame=null,leaving=false,exitSel=0;
+function enterFs(){try{if(document.fullscreenElement||document.webkitFullscreenElement)return;const el=document.documentElement,fn=el.requestFullscreen||el.webkitRequestFullscreen;if(fn){const r=fn.call(el,{navigationUI:"hide"});if(r&&r.catch)r.catch(()=>{});}}catch(e){}}
+function openGame(id,fromHistory){
+  const g=byId[id];if(!g)return;
+  current=id;player.hidden=false;exitVeil.hidden=true;window.__padOwner=null;
+  $("#loading").hidden=false;
+  if(frame)frame.remove();
+  frame=document.createElement("iframe");frame.title=gT(g,"title");
+  frame.setAttribute("allow","fullscreen *; autoplay *; gamepad *; clipboard-write *; screen-wake-lock *; accelerometer *; gyroscope *");
+  frame.setAttribute("allowfullscreen","");
+  frame.addEventListener("load",()=>{$("#loading").hidden=true;sendVol();try{frame.contentWindow.focus();}catch(e){}},{once:true});
+  frame.src="play/"+id+"/";
+  player.insertBefore(frame,$("#loading"));gear(false);layoutFrame();
+  document.title=gT(g,"title")+" · 완두콩 게임";
+  if(!fromHistory){try{history.pushState({game:id},"","#play-"+id);}catch(e){}}
+  enterFs();
+  toast(T("뒤로가기를 누르면 나갈 수 있어요"));
+}
+/* 화면 맞춤 · 소리 · 설정 */
+let vol=1,muted=false;try{const v=parseFloat(localStorage.getItem("wd_vol"));if(v>=0&&v<=1)vol=v;muted=localStorage.getItem("wd_mute")==="1";}catch(e){}
+function sendVol(){try{frame&&frame.contentWindow.postMessage({wdVol:muted?0:vol,wdLang:LANG},"*");}catch(e){}}
+function drawVol(){$("#volRange").value=Math.round(vol*100);$("#volNum").textContent=muted?T("끔"):Math.round(vol*100);$("#muteBtn").textContent=T(muted?"🔇 소리 켜기":"🔈 음소거");}
+function saveVol(){try{localStorage.setItem("wd_vol",String(vol));localStorage.setItem("wd_mute",muted?"1":"0");}catch(e){}drawVol();sendVol();}
+$("#volRange").oninput=e=>{vol=e.target.value/100;muted=vol===0?muted:false;saveVol();};
+$("#muteBtn").onclick=()=>{muted=!muted;saveVol();};
+$("#fsBtn").onclick=()=>{enterFs();gear(false);};
+$("#gearExit").onclick=()=>{gear(false);askExit();};
+function gear(open){$("#gearPanel").hidden=!open;$("#gearBtn").setAttribute("aria-expanded",open);if(open){drawVol();$("#gearTitle").textContent=byId[current]?gT(byId[current],"title"):T("설정");}else{try{frame&&frame.contentWindow.focus();}catch(e){}}}
+$("#gearBtn").onclick=e=>{e.stopPropagation();gear($("#gearPanel").hidden);};
+$("#gearClose").onclick=()=>gear(false);
+function layoutFrame(){
+  if(!frame||!current)return;const g=byId[current],f=g.frame||{};
+  const vw=innerWidth,vh=innerHeight;let bw=vw,bh=vh;
+  if(f.portrait&&vw>vh*0.75&&vh>=560)bw=Math.min(vw,Math.round(vh*0.6));
+  const s=f.lw?Math.max(1,bw/f.lw):1;
+  player.classList.toggle("framed",bw<vw);$("#pbg").style.backgroundImage=bw<vw?'url("'+g.card+'")':"";
+  Object.assign(frame.style,{left:Math.round((vw-bw)/2)+"px",top:"0px",right:"auto",bottom:"auto",width:(bw/s)+"px",height:(bh/s)+"px",transform:s>1?"scale("+s+")":""});
+}
+addEventListener("resize",()=>{layoutFrame();});
+function askExit(){if(!current)return;exitVeil.hidden=false;window.__padOwner="hub";exitSel=0;drawSel();}
+window.__arcadeAskExit=askExit;
+function drawSel(){$("#stayBtn").classList.toggle("fsel",padOn&&exitSel===0);$("#leaveBtn").classList.toggle("fsel",padOn&&exitSel===1);}
+function stay(){exitVeil.hidden=true;window.__padOwner=null;enterFs();try{frame&&frame.contentWindow.focus();}catch(e){}}
+function closeGame(){
+  exitVeil.hidden=true;window.__padOwner=null;
+  if(frame){frame.remove();frame=null;}
+  player.hidden=true;const id=current;current=null;document.title=DOC_TITLE;
+  try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}
+  return id;
+}
+function leave(){const id=closeGame();leaving=true;try{history.back();}catch(e){leaving=false;}setTimeout(()=>{leaving=false;},800);}
+$("#stayBtn").onclick=stay;$("#leaveBtn").onclick=leave;
+exitVeil.addEventListener("click",e=>{if(e.target===exitVeil)stay();});
+document.addEventListener("fullscreenchange",()=>{if(current&&!document.fullscreenElement&&exitVeil.hidden)askExit();});
+/* 게임 중에는 첫 터치·키 입력에 전체화면으로 (브라우저 규칙상 손이 닿아야 해요) */
+["pointerdown","keydown","touchend"].forEach(t=>addEventListener(t,()=>{if(current&&exitVeil.hidden)enterFs();},true));
+addEventListener("keydown",e=>{if(!current||exitVeil.hidden)return;
+  if(e.key==="ArrowLeft"||e.key==="ArrowUp"){exitSel=0;padOn=true;drawSel();}
+  else if(e.key==="ArrowRight"||e.key==="ArrowDown"){exitSel=1;padOn=true;drawSel();}
+  else if(e.key==="Escape")stay();});
+/* 패드: 나가기 창 고르기 */
+let padOn=false,pprev={};
+function padLoop(){requestAnimationFrame(padLoop);
+  const gps=navigator.getGamepads?[...navigator.getGamepads()].filter(Boolean):[];
+  if(!gps.length){pprev={};return;}
+  if(!current||exitVeil.hidden){pprev={};return;}
+  padOn=true;const gp=gps[0],b=n=>!!(gp.buttons[n]&&gp.buttons[n].pressed),ax=gp.axes[0]||0;
+  const s={l:b(14)||ax<-.5,r:b(15)||ax>.5,a:b(0),b:b(1)};
+  if(s.l&&!pprev.l){exitSel=0;drawSel();} if(s.r&&!pprev.r){exitSel=1;drawSel();}
+  if(s.a&&!pprev.a){exitSel===1?leave():stay();} else if(s.b&&!pprev.b)stay();
+  pprev=s;}
+requestAnimationFrame(padLoop);
+addEventListener("popstate",()=>{
+  if(leaving){leaving=false;return;}
+  if(current){try{history.pushState({game:current},"","#play-"+current);}catch(e){} if(exitVeil.hidden)askExit();}
+});
+function bindAll(){
+  bindPlay();
+  document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const id=b.dataset.fav;const i=FAV.indexOf(id);if(i<0)FAV.unshift(id);else FAV.splice(i,1);try{localStorage.setItem("wd_fav",JSON.stringify(FAV));}catch(e){}
+    const on=FAV.includes(id);document.querySelectorAll('[data-fav="'+id+'"]').forEach(x=>{x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);const s=x.querySelector("span");if(s)s.textContent=T(on?"즐겨찾기 됨":"즐겨찾기");});const ft=document.querySelector('#gtabs [data-cat="fav"] .n');if(ft)ft.textContent=FAV.length;if(cat==="fav"&&$("#shelves")){$("#shelves").innerHTML=shelves();bindAll();}toast(T(on?"즐겨찾기에 담았어요":"즐겨찾기에서 뺐어요"));});
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;try{localStorage.setItem("wd_cat",cat);}catch(e){}
+    document.querySelectorAll("[data-cat]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);});
+    $("#shelves").innerHTML=shelves();bindAll();const tb=$("#gtabs");if(tb&&tb.getBoundingClientRect().top<80)tb.scrollIntoView();});
+  document.querySelectorAll("select.lang").forEach(s=>s.onchange=()=>setLang(s.value));
+}
+const DOC_TITLE=document.title;
+let tt;function toast(m){let e=$(".toast");if(!e){e=document.createElement("div");e.className="toast";e.setAttribute("role","status");document.body.appendChild(e);}e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3400);}
+function onScroll(){$("#hdr").classList.toggle("solid",scrollY>40);}
+addEventListener("scroll",onScroll,{passive:true});
+addEventListener("hashchange",route);applyStatic();route();
+</script>
