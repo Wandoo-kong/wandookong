@@ -40,6 +40,13 @@ addEventListener('message',function(e){if(e.data&&typeof e.data.wdVol==='number'
     D.addEventListener('load',function(e){ var t=e.target; if(t&&t.tagName==='IFRAME'&&t.contentWindow) patch(t.contentWindow); },true);
   }catch(e){} }
   patch(window);
+})();
+
+/* site: vibration follows one switch, localStorage "wd_vib" ("0" = off), for phone and gamepad alike */
+(function(){
+  var off=function(){ try{ return localStorage.getItem('wd_vib')==='0'; }catch(e){ return false; } };
+  try{ var NP=window.Navigator&&Navigator.prototype; if(NP&&NP.vibrate){ var v=NP.vibrate; NP.vibrate=function(p){ return off()? true : v.call(this,p); }; } }catch(e){}
+  try{ var H=window.GamepadHapticActuator&&GamepadHapticActuator.prototype; if(H){ ['playEffect','pulse'].forEach(function(n){ var o=H[n]; if(o) H[n]=function(){ return off()? Promise.resolve('complete') : o.apply(this,arguments); }; }); } }catch(e){}
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
