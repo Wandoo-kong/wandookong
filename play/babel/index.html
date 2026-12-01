@@ -348,7 +348,7 @@ addEventListener("pointerdown",function(e){ if(e.isTrusted&&ring){ ring.style.di
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#000000">
-<title>바벨 — 형벌의 탑 (프로토타입)</title>
+<title>바벨 — 형벌의 탑</title>
 <style>
 html,body{margin:0;height:100%;background:#000;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 canvas{position:fixed;left:0;top:0;width:100%;height:100%;display:block;image-rendering:pixelated}
@@ -1278,7 +1278,7 @@ function drawEnding(){
   ctx.fillStyle='rgba(255,247,232,'+Math.min(1,fade*2)+')';ctx.fillRect(0,0,CW,CH);
   if(fade>0.45){const a=Math.min(1,(fade-0.45)/0.3);ctx.globalAlpha=a;
     txt('바 벨',CW/2,CH*0.2,16,'#2a2230','center',700,true,false);
-    txt('— 프로토타입은 여기까지입니다 —',CW/2,CH*0.2+S*18,7,'#5c5266','center',500,true,false);
+    txt('— 탑의 꼭대기, 해발 8,848m —',CW/2,CH*0.2+S*18,7,'#5c5266','center',500,true,false);
     const st=[['오른 시간',fmtTime(G.time)],['추락',G.falls+'번'],['가장 긴 추락',G.maxFall+'m'],['탑에 남긴 그림자',G.ghosts.length+'개']];
     st.forEach((s,i)=>{const y=CH*0.42+i*S*13;txt(s[0],CW/2-S*6,y,7.5,'#6b6075','right',500,false,false);txt(s[1],CW/2+S*6,y,7.5,'#2a2230','left',700,false,false);});
     ctx.globalAlpha=1;}
