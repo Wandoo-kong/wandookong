@@ -664,6 +664,16 @@ img{image-rendering:pixelated}
   <div id="ov"><div id="ovBox"></div></div>
   <div id="toast"></div>
 </div>
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script>// ================= GAME LOGIC (순수 로직: DOM 없음) =================
 const DIRS = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };
 const DIRLIST = ['up', 'right', 'down', 'left'];
@@ -2062,6 +2072,8 @@ const AU = {
     }, 60);
   },
 };
+wdVib&&(function(){var o=AU.play,M={caught:90,crash:50,cucumber:50,spotted:40,win:40,slip:25};AU.play=function(n){if(M[n])wdVib(M[n]);return o.apply(this,arguments);};})();
+
 
 // ================= MAIN (게임 진행 / 화면 / 입력) =================
 const META_BY_NAME = {

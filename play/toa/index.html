@@ -665,7 +665,17 @@ addEventListener("pointerdown",function(e){ if(e.isTrusted&&ring){ ring.style.di
  </div>
  </div>
 
- <script>
+ <script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
+<script>
  // =========================================================================
  // 1. 방대한 데이터베이스
  // =========================================================================
@@ -3632,6 +3642,7 @@ addEventListener("pointerdown",function(e){ if(e.isTrusted&&ring){ ring.style.di
  // V4.5: unavoidable이면 회피/차단/방어막 모두 무시
  if(unavoidable) {
  this.p.hp -= dmg;
+ if(window.wdVib&&dmg>0){var _r=dmg/(this.p.maxHp||1);if(this.p.hp<=0)wdVib(150);else if(_r>=0.3)wdVib(80);else if(_r>=0.15)wdVib(40);}
  document.getElementById('panel-center').classList.add('flash-red');
  setTimeout(()=>document.getElementById('panel-center').classList.remove('flash-red'), 300);
  if(this.p.hp <= 0) {
@@ -3730,6 +3741,7 @@ addEventListener("pointerdown",function(e){ if(e.isTrusted&&ring){ ring.style.di
  return;
  }
  this.p.hp -= dmg;
+ if(window.wdVib&&dmg>0){var _r=dmg/(this.p.maxHp||1);if(this.p.hp<=0)wdVib(150);else if(_r>=0.3)wdVib(80);else if(_r>=0.15)wdVib(40);}
  // V5.5: 흡수 갑옷 - 피격 시 HP 회복
  if(this.p._armorAbsorbHp && dmg > 0) {
  this.p.hp = Math.min(this.p.maxHp, this.p.hp + this.p._armorAbsorbHp);
