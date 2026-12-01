@@ -339,6 +339,34 @@ select.lang option{background:#14171D;color:#F4F2EC}
 .post .im .tc{aspect-ratio:auto;height:100%}.post .im .tc h3{font-size:24px!important}
 @media (max-width:720px){.card .m{gap:5px!important}.card .m .pf{white-space:nowrap;padding:5px 7px!important;font-size:11px!important}.card .m .pf svg{display:none}.tc{padding:12px}.tc h3{font-size:19px!important}.card .cb{padding:10px 11px 12px!important}}
 .card.wip{opacity:.6;cursor:default;filter:grayscale(.5)}.card.wip .tc{position:relative}.wipb{display:inline-block;margin-bottom:4px;background:#f2c94c;color:#1b1b1b;font-size:12px;font-weight:800;padding:4px 9px;border-radius:999px}
+
+/* ===== 가로 슬라이드 줄 + 이름 검색 ===== */
+.fbar{position:sticky;top:64px;z-index:6;margin:22px 0 4px;padding-top:12px;background:linear-gradient(var(--bg) 82%,rgba(11,13,17,0))}
+.fbar .gtabs{position:static;margin:0;padding:10px 0 12px;background:none}
+.sch{display:flex;align-items:center;gap:10px;max-width:520px;height:46px;padding:0 8px 0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.14);background:var(--panel);color:var(--muted);transition:border-color .2s}
+.sch:focus-within{border-color:var(--pea);color:var(--ink)}
+.sch svg{width:18px;height:18px;flex:none}
+.sch input{flex:1;min-width:0;height:100%;background:none;border:0;outline:0;color:var(--ink);font:600 15px/1 var(--sans)}
+.sch input::placeholder{color:var(--dim,#7d828c);font-weight:500}
+.sch input::-webkit-search-cancel-button{display:none}
+.sch .x{display:none;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font:700 15px/1 var(--sans);cursor:pointer}
+.sch.has .x{display:grid;place-items:center}
+.srh{display:flex;align-items:baseline;gap:10px;margin:8px 0 18px}.srh h2{font:800 22px/1.3 var(--sans);margin:0}.srh span{color:var(--muted);font-size:14px}
+.sr mark{background:none;color:var(--pea)}
+.srail{position:relative}
+.slide{display:grid;grid-auto-flow:column;grid-auto-columns:calc((100% - 48px)/4);gap:16px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none;padding:2px 0 6px}
+.slide::-webkit-scrollbar{display:none}
+.slide>.card{scroll-snap-align:start}
+.srail .nv{position:absolute;top:calc(50% - 60px);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(20,23,29,.92);color:var(--ink);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 24px rgba(0,0,0,.5);transition:opacity .2s}
+.srail .nv svg{width:18px;height:18px}
+.srail .nv.l{left:-20px}.srail .nv.r{right:-20px}
+.srail .nv[hidden]{display:grid;opacity:0;pointer-events:none}
+.srail.more::after{content:"";position:absolute;top:0;right:0;bottom:6px;width:60px;pointer-events:none;background:linear-gradient(90deg,rgba(11,13,17,0),var(--bg))}
+.shelf .blk-h .cnt{font:600 13px/1 var(--sans);color:var(--muted);white-space:nowrap}
+@media (max-width:1100px){.slide{grid-auto-columns:calc((100% - 32px)/3)}}
+@media (max-width:720px){.fbar{top:56px}.sch{height:44px;max-width:none}
+ .slide{grid-auto-columns:44%;gap:12px;margin-right:-16px;padding-right:16px;scroll-padding-left:0}
+ .srail .nv{display:none!important}.srail.more::after{display:none}}
 </style>
 
 <header class="top" id="hdr"><div class="wrap">
@@ -505,12 +533,23 @@ function card(g){
 function tabBar(){
   const counts={};GAMES.forEach(g=>counts[g.cat]=(counts[g.cat]||0)+1);
   const t=[["all",T("전체"),GAMES.length],["fav",T("♥ 즐겨찾기"),FAV.length]].concat(CATS.filter(([k])=>k!=="all"&&counts[k]).map(([k,n])=>[k,T(n),counts[k]]));
-  return '<nav class="gtabs" id="gtabs" aria-label="'+T("장르")+'">'+t.map(([k,n,c])=>'<button data-cat="'+k+'" class="'+(k===cat?"on":"")+(k==="fav"?" favtab":"")+'" aria-pressed="'+(k===cat)+'">'+n+'<span class="n">'+c+'</span></button>').join("")+'</nav>';
+  return '<div class="fbar" id="fbar"><label class="sch'+(Q?" has":"")+'"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg><input id="q" type="search" autocomplete="off" enterkeyhint="search" placeholder="'+T("게임 이름으로 찾기 (초성도 돼요: ㅇㄷㅈ)")+'" value="'+esc(Q)+'" aria-label="'+T("게임 검색")+'"><button type="button" class="x" id="qx" aria-label="'+T("지우기")+'">✕</button></label><nav class="gtabs" id="gtabs" aria-label="'+T("장르")+'">'+t.map(([k,n,c])=>'<button data-cat="'+k+'" class="'+(k===cat?"on":"")+(k==="fav"?" favtab":"")+'" aria-pressed="'+(k===cat)+'">'+n+'<span class="n">'+c+'</span></button>').join("")+'</nav></div>';
 }
+let Q="";
+const CHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const norm=x=>String(x||"").toLowerCase().replace(/[\s·:!?,.'"「」\-]/g,"");
+const cho=x=>[...norm(x)].map(c=>{const k=c.charCodeAt(0)-0xAC00;return k>=0&&k<11172?CHO[Math.floor(k/588)]:c;}).join("");
+function hits(q){const n=norm(q);if(!n)return [];const onlyCho=/^[ㄱ-ㅎ]+$/.test(n);
+  return GAMES.filter(g=>{const names=[g.title,gT(g,"title")].concat(Object.values(g.tr||{}).map(o=>o&&o.title));return names.some(t=>t&&(onlyCho?cho(t).includes(n):norm(t).includes(n)));});}
+function results(){const r=hits(Q);
+  return '<section class="blk sr"><div class="srh"><h2>“'+esc(Q)+'”</h2><span>'+T("검색 결과")+' '+r.length+T("개")+'</span></div>'
+   +(r.length?'<div class="grid">'+r.map(card).join("")+'</div>':'<p class="empty">'+T("맞는 게임이 없어요. 이름의 일부나 초성(예: ㄸㄲ)으로 찾아보세요.")+'</p>')+'</section>';}
+const ARR=d=>'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(d<0?"M15 5l-7 7 7 7":"M9 5l7 7-7 7")+'" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function shelves(){
+  if(Q)return results();
   if(cat==="fav")return '<section class="blk shelf"><div class="blk-h"><div><h2>'+T("내 즐겨찾기")+'</h2><p>'+T("하트를 누른 게임이 여기 모여요. 이 기기에 저장돼요.")+'</p></div></div>'
     +(FAV.length?'<div class="grid">'+FAV.map(id=>card(byId[id])).join("")+'</div>':'<p class="empty">'+T("아직 즐겨찾기한 게임이 없어요. 게임 카드의 ♥를 눌러 보세요.")+'</p>')+'</section>';
-  return CATS.filter(([k])=>k!=="all"&&(cat==="all"||cat===k)&&GAMES.some(g=>g.cat===k)).map(([k,n])=>'<section class="blk shelf" id="c-'+k+'" style="--gc0:'+(GCOL[k]||"var(--pea)")+'"><div class="blk-h"><div><h2>'+T(n)+'</h2><p>'+T(CATDESC[k]||"")+'</p></div></div><div class="grid">'+GAMES.filter(g=>g.cat===k).map(card).join("")+'</div></section>').join("");
+  return CATS.filter(([k])=>k!=="all"&&(cat==="all"||cat===k)&&GAMES.some(g=>g.cat===k)).map(([k,n])=>'<section class="blk shelf" id="c-'+k+'" style="--gc0:'+(GCOL[k]||"var(--pea)")+'"><div class="blk-h"><div><h2>'+T(n)+'</h2><p>'+T(CATDESC[k]||"")+'</p></div>'+(cat==="all"?'<span class="cnt">'+GAMES.filter(g=>g.cat===k).length+T("개")+'</span>':'')+'</div>'+(cat==="all"?'<div class="srail"><button class="nv l" data-nv="-1" aria-label="'+T("이전")+'" hidden>'+ARR(-1)+'</button><div class="slide">'+GAMES.filter(g=>g.cat===k).map(card).join("")+'</div><button class="nv r" data-nv="1" aria-label="'+T("다음")+'">'+ARR(1)+'</button></div>':'<div class="grid">'+GAMES.filter(g=>g.cat===k).map(card).join("")+'</div>')+'</section>').join("");
 }
 function home(){
   return '<section class="stage" aria-label="'+T("추천")+'"><div class="bg">'+HERO.map((id,i)=>'<img src="'+byId[id].hero+'" alt="" class="'+(i?"":"on")+'">').join("")+'</div>'
@@ -677,10 +716,17 @@ function bindAll(){
   bindPlay();
   document.querySelectorAll("[data-fav]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const id=b.dataset.fav;const i=FAV.indexOf(id);if(i<0)FAV.unshift(id);else FAV.splice(i,1);try{localStorage.setItem("wd_fav",JSON.stringify(FAV));}catch(e){}
     const on=FAV.includes(id);document.querySelectorAll('[data-fav="'+id+'"]').forEach(x=>{x.classList.toggle("on",on);x.setAttribute("aria-pressed",on);const s=x.querySelector("span");if(s)s.textContent=T(on?"즐겨찾기 됨":"즐겨찾기");});const ft=document.querySelector('#gtabs [data-cat="fav"] .n');if(ft)ft.textContent=FAV.length;if(cat==="fav"&&$("#shelves")){$("#shelves").innerHTML=shelves();bindAll();}toast(T(on?"즐겨찾기에 담았어요":"즐겨찾기에서 뺐어요"));});
-  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;try{localStorage.setItem("wd_cat",cat);}catch(e){}
+  document.querySelectorAll("[data-cat]").forEach(b=>b.onclick=()=>{cat=b.dataset.cat;Q="";const qq=$("#q");if(qq){qq.value="";qq.parentNode.classList.remove("has");}try{localStorage.setItem("wd_cat",cat);}catch(e){}
     document.querySelectorAll("[data-cat]").forEach(x=>{x.classList.toggle("on",x===b);x.setAttribute("aria-pressed",x===b);});
     $("#shelves").innerHTML=shelves();bindAll();const tb=$("#gtabs");if(tb&&tb.getBoundingClientRect().top<80)tb.scrollIntoView();});
   document.querySelectorAll("select.lang").forEach(s=>s.onchange=()=>setLang(s.value));
+  document.querySelectorAll(".srail").forEach(r=>{const sl=r.querySelector(".slide"),l=r.querySelector(".nv.l"),rt=r.querySelector(".nv.r");
+    const upd=()=>{const max=sl.scrollWidth-sl.clientWidth-4;l.hidden=sl.scrollLeft<=4;rt.hidden=sl.scrollLeft>=max;r.classList.toggle("more",sl.scrollLeft<max);};
+    sl.onscroll=upd;upd();[l,rt].forEach(b=>b.onclick=e=>{e.preventDefault();sl.scrollBy({left:+b.dataset.nv*sl.clientWidth*0.9});});});
+  const qi=$("#q");if(qi&&!qi.dataset.b){qi.dataset.b=1;
+    const go=()=>{Q=qi.value.trim();qi.parentNode.classList.toggle("has",!!Q);$("#shelves").innerHTML=shelves();bindAll();};
+    qi.addEventListener("input",go);qi.addEventListener("keydown",e=>{if(e.key==="Escape"){qi.value="";go();}if(e.key==="Enter")qi.blur();});
+    $("#qx").onclick=()=>{qi.value="";go();qi.focus();};}
 }
 const DOC_TITLE=document.title;
 let tt;function toast(m){let e=$(".toast");if(!e){e=document.createElement("div");e.className="toast";e.setAttribute("role","status");document.body.appendChild(e);}e.textContent=m;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,3400);}
