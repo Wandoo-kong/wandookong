@@ -555,6 +555,13 @@ img{image-rendering:pixelated}
 
 .sel-head{flex-wrap:wrap}.sel-head h2{flex:1}.sel-head select{font:inherit;color:var(--ink);background:#fff;border:2px solid var(--ink);border-radius:8px;padding:7px;max-width:52vw}.sel-progress{font-size:12px;font-weight:700;white-space:nowrap}.cases{min-height:0}.case.locked .nm{color:#76657a}.mission-strip{background:#f3f9ff;border:2px solid var(--ink);border-radius:9px;font-size:12px;line-height:1.5;padding:5px 8px}.mission-strip:empty{display:none}#bFace{background:#e3f6ff}#bFace.on{background:#ffd166;border-color:#b45309}.laser-help{font-weight:700}.pk.face{background:#d9f1ff}.goal strong{display:block;margin-top:3px;color:#b33b45}@media(max-height:640px) and (orientation:landscape){.mission-strip{font-size:11px;padding:3px 5px}.sel-head{gap:6px}.sel-head h2{font-size:20px}}@media(orientation:portrait){.mission-strip{grid-column:1/3}.sel-progress{white-space:normal}.cases{max-height:calc(96vh - 205px)}}
 </style>
+<style id="fix-1201">@media (max-height:520px) and (orientation:landscape){
+#scr-title{overflow-y:auto}
+#scr-title .title-wrap{display:grid;grid-template-columns:auto auto;grid-template-areas:"logo stage" "btns stage" "foot stage" "hint stage";align-items:center;justify-items:center;column-gap:28px;row-gap:6px;padding:8px 16px 44px}
+#scr-title .logo{grid-area:logo}#scr-title .title-stage{grid-area:stage}#scr-title .title-btns{grid-area:btns}#scr-title .title-foot{grid-area:foot}#scr-title .title-hint{grid-area:hint}
+#scr-title .logo h1{font-size:clamp(40px,7vw,64px)}#scr-title .logo .sub2{margin-top:4px}
+#titleCv{width:min(44vw,400px)}
+}</style>
 </head>
 <body>
 <div id="app">
