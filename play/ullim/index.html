@@ -394,7 +394,7 @@ const sv=loadSave();
 /* ---------- 전역 상태 ---------- */
 const S={scene:'title',mode:'story',paused:false,t:0,wt:0,hitstop:0,slow:0,shake:0,flash:0,flashCol:'#fff',
   assist:sv.assist!==false,ring:(sv.ring!=null?sv.ring:(sv.assist===false?2:0)),seen:sv.seen||{},tips:sv.tips||{},capT:0,dh:[],tutDone:!!sv.tutDone,bests:sv.bests||(sv.best?{0:sv.best}:{}),cleared:sv.cleared||(sv.best?{0:true}:{}),stage:0,deaths:0,stats:null,menu:null,dlg:null,sceneT:0,
-  caption:null,dev:'key',introSeen:{},trainSel:0,fightT:0,deadT:0,endT:0,wantTut:!sv.tutDone,useArt:true,pend:{atk:false,grd:false,dod:false},zoom:0,zx:0,zy:0,p2tint:0,deathLine:''};
+  caption:null,dev:((window.matchMedia&&matchMedia('(pointer:coarse)').matches)?'touch':'key'),introSeen:{},trainSel:0,fightT:0,deadT:0,endT:0,wantTut:!sv.tutDone,useArt:true,pend:{atk:false,grd:false,dod:false},zoom:0,zx:0,zy:0,p2tint:0,deathLine:''};
 let P=null,B=null,proj=[];
 const parts=[],arcs=[],texts=[],ghosts=[],petals=[];
 

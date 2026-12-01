@@ -494,7 +494,8 @@ body.day #moon{background:radial-gradient(circle at 40% 40%,#fff,#ffd357);box-sh
 @keyframes land{40%{transform:scale(1.04,.88) translateY(2px)}}
 @keyframes pop{0%{transform:scale(.7)}60%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes popc{0%{transform:translateX(-50%) scale(.7)}60%{transform:translateX(-50%) scale(1.08)}100%{transform:translateX(-50%) scale(1)}}
-</style></head><body>
+</style><style id="fix-1201">.mini{flex-shrink:0}@media (max-height:520px) and (orientation:landscape){#title{gap:8px;padding:10px 20px}#title .mini{zoom:.6;margin:0}}</style>
+</head><body>
 <div id="app">
  <div id="sky"><div class="dayl"></div><div id="moon"></div><div class="mt"></div></div>
 

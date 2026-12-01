@@ -56,7 +56,7 @@ body{
 }
 #app{max-width:480px;margin:0 auto;min-height:100dvh;display:flex;flex-direction:column;padding:0 18px calc(28px + env(safe-area-inset-bottom))}
 header{display:flex;align-items:center;gap:8px;padding:14px 0 10px;position:sticky;top:0;z-index:5;
-  background:linear-gradient(var(--deep) 70%,transparent)}
+  background:linear-gradient(var(--deep) 88%,transparent)}
 header.off{display:none}
 #chap{flex:1;min-width:0;font-size:15px;color:var(--brass);letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:420px){#chap{font-size:13.5px;letter-spacing:0}header{gap:5px}.mini{padding:4px 9px;font-size:13px}}
@@ -252,6 +252,7 @@ main{flex:1;display:flex;flex-direction:column}
 #toast.on{transform:translate(-50%,0)}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}.tick{animation:none}}
 </style>
+<style id="fix-1201">@media (max-height:520px) and (orientation:landscape){.title:has(>svg){display:grid;grid-template-columns:auto auto;column-gap:36px;align-content:center;justify-content:center;justify-items:center;padding:12px 0}.title:has(>svg)>svg{grid-column:1;grid-row:1/span 6;width:min(200px,60vh);height:min(200px,60vh)}.title:has(>svg)>*:not(svg){grid-column:2}.title:has(>svg) h1{font-size:36px;margin:0 0 6px}}</style>
 </head>
 <body>
 <div id="app">
