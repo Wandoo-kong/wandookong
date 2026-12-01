@@ -40,6 +40,13 @@ addEventListener('message',function(e){if(e.data&&typeof e.data.wdVol==='number'
     D.addEventListener('load',function(e){ var t=e.target; if(t&&t.tagName==='IFRAME'&&t.contentWindow) patch(t.contentWindow); },true);
   }catch(e){} }
   patch(window);
+})();
+
+/* site: vibration follows one switch, localStorage "wd_vib" ("0" = off), for phone and gamepad alike */
+(function(){
+  var off=function(){ try{ return localStorage.getItem('wd_vib')==='0'; }catch(e){ return false; } };
+  try{ var NP=window.Navigator&&Navigator.prototype; if(NP&&NP.vibrate){ var v=NP.vibrate; NP.vibrate=function(p){ return off()? true : v.call(this,p); }; } }catch(e){}
+  try{ var H=window.GamepadHapticActuator&&GamepadHapticActuator.prototype; if(H){ ['playEffect','pulse'].forEach(function(n){ var o=H[n]; if(o) H[n]=function(){ return off()? Promise.resolve('complete') : o.apply(this,arguments); }; }); } }catch(e){}
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -320,6 +327,16 @@ body{background:#2A211C}
   <div id="fly"></div>
 </div>
 
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script>
 "use strict";
 /* ===== 기본 유틸 ===== */
@@ -4646,6 +4663,7 @@ const SFX = {
   shout() { tone(320, .1, 'square', .04, 540); },
   dun() { tone(147, .45, 'sawtooth', .07, 140); tone(104, .8, 'sawtooth', .08, 98, .38); }
 };
+
 const ICONS = {
   sndOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
   sndOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
@@ -4985,6 +5003,8 @@ Object.assign(SFX, {
   swoosh() { noise(.35, .28, 1800, 0, true); tone(400, .3, 'sine', .07, 1400); },
   gong() { tone(196, 1.6, 'sine', .3, 190); tone(392, 1.2, 'triangle', .12, 385, .02); tone(587, .9, 'sine', .06, 580, .04); noise(.12, .25, 2500, 0, true); }
 });
+wdVibWrap(SFX,{fail:70,door:45,buzz:20,win:40});
+
 
 /* ----- 배경음악: 국악 5음계(평조) 절차 생성 시퀀서 ----- */
 const BGM = { on: true, vol: .42, track: null, want: null, next: 0, step: 0, bar: 0, timer: 0, phrase: null, pIdx: 0, duck: 1, lastFill: -1 };
