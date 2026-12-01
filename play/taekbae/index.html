@@ -379,6 +379,16 @@ canvas{display:block;position:absolute;left:0;top:0;}
 <canvas id="c"></canvas>
 <div id="boot" style="position:fixed;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;background:#fbefd9;color:#7a5a3a;font:600 18px/1.6 sans-serif;z-index:8">행복동 택배 불러오는 중…<br><br><span style="font-size:15px;font-weight:400">이 글자가 계속 보이면 지금 앱에서 게임 코드가 실행되지 않는 거예요.<br>파일을 <b>크롬</b>이나 <b>삼성 인터넷</b>으로 열어 주세요.</span></div>
 <div id="err" style="display:none;position:fixed;left:0;right:0;bottom:0;padding:12px;background:#fff3f3;color:#b00;font:14px sans-serif;z-index:9;white-space:pre-wrap"></div>
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script>
 window.addEventListener('error', function (e) { var d = document.getElementById('err'); d.style.display = 'block'; d.textContent = '오류: ' + (e.message || e) + (e.lineno ? ' (줄 ' + e.lineno + ')' : ''); });
 </script>
@@ -500,6 +510,8 @@ const SFX = {
   clank() { tone(900, 0.05, 'square', 0.08); tone(640, 0.09, 'square', 0.06, -100, 0.03); noise(0.08, 0.15, 2400); },
   whoosh() { noise(0.45, 0.18, 700, 'bandpass'); tone(260, 0.4, 'sine', 0.05, 420); },
 };
+wdVibWrap(SFX,{crash:60,punch:45,fail:35,perfect:20,combo:25});
+
 // --- 가벼운 로파이 시티팝 BGM (직접 넣을 곡이 생기면 꺼두면 됨) ---
 const CH = [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]]; // Fmaj7 Em7 Dm7 Cmaj7
 const MEL = [72, null, 69, 67, null, 69, null, 72, 74, null, 72, 69, null, 67, 64, null];
