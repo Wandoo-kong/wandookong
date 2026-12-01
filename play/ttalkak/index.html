@@ -40,6 +40,13 @@ addEventListener('message',function(e){if(e.data&&typeof e.data.wdVol==='number'
     D.addEventListener('load',function(e){ var t=e.target; if(t&&t.tagName==='IFRAME'&&t.contentWindow) patch(t.contentWindow); },true);
   }catch(e){} }
   patch(window);
+})();
+
+/* site: vibration follows one switch, localStorage "wd_vib" ("0" = off), for phone and gamepad alike */
+(function(){
+  var off=function(){ try{ return localStorage.getItem('wd_vib')==='0'; }catch(e){ return false; } };
+  try{ var NP=window.Navigator&&Navigator.prototype; if(NP&&NP.vibrate){ var v=NP.vibrate; NP.vibrate=function(p){ return off()? true : v.call(this,p); }; } }catch(e){}
+  try{ var H=window.GamepadHapticActuator&&GamepadHapticActuator.prototype; if(H){ ['playEffect','pulse'].forEach(function(n){ var o=H[n]; if(o) H[n]=function(){ return off()? Promise.resolve('complete') : o.apply(this,arguments); }; }); } }catch(e){}
 })();</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -327,6 +334,16 @@ html,body,#game{touch-action:auto} #cv,#touch,#joyzone,#cucv,.tbtn{touch-action:
   </div>
 </div>
 
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script>
 'use strict';
 /* =========================================================
@@ -608,6 +625,8 @@ const SFX={
  lever(){nz(0.08,{vol:0.2,freq:900,q:2});tone(140,0.06,{vol:0.06});},
  ui(){tone(1200,0.04,{vol:0.06});},
 };
+wdVibWrap(SFX,{scare:120,faint:90,spark:40,stun:25,dawn:50});
+
 function startAmbient(){if(!AU.ctx||AU.amb.length)return;const a=AU.ctx;const g=a.createGain();g.gain.value=0.05;g.connect(AU.master);
   [[48,'sine'],[72.5,'sine'],[96.3,'triangle']].forEach(([f,t],i)=>{const o=a.createOscillator();o.type=t;o.frequency.value=f;const og=a.createGain();og.gain.value=i===2?0.25:0.6;o.connect(og);og.connect(g);o.start();AU.amb.push(o);});
   const s=a.createBufferSource();s.buffer=AU.noiseBuf;s.loop=true;const f=a.createBiquadFilter();f.type='lowpass';f.frequency.value=260;const ng=a.createGain();ng.gain.value=0.5;s.connect(f);f.connect(ng);ng.connect(g);s.start();AU.amb.push(s);AU.ambGain=g;}

@@ -40,6 +40,13 @@ addEventListener('message',function(e){if(e.data&&typeof e.data.wdVol==='number'
     D.addEventListener('load',function(e){ var t=e.target; if(t&&t.tagName==='IFRAME'&&t.contentWindow) patch(t.contentWindow); },true);
   }catch(e){} }
   patch(window);
+})();
+
+/* site: vibration follows one switch, localStorage "wd_vib" ("0" = off), for phone and gamepad alike */
+(function(){
+  var off=function(){ try{ return localStorage.getItem('wd_vib')==='0'; }catch(e){ return false; } };
+  try{ var NP=window.Navigator&&Navigator.prototype; if(NP&&NP.vibrate){ var v=NP.vibrate; NP.vibrate=function(p){ return off()? true : v.call(this,p); }; } }catch(e){}
+  try{ var H=window.GamepadHapticActuator&&GamepadHapticActuator.prototype; if(H){ ['playEffect','pulse'].forEach(function(n){ var o=H[n]; if(o) H[n]=function(){ return off()? Promise.resolve('complete') : o.apply(this,arguments); }; }); } }catch(e){}
 })();</script><script>window.__PADGAME="udeumji";</script><script>/* gamepad layer */
 (function(){
 "use strict";
@@ -373,6 +380,16 @@ html,body{margin:0;padding:0;width:100%;height:100%;background:#07060b;overflow:
 <canvas id="bgc"></canvas>
 <canvas id="g" width="320" height="180"></canvas>
 <canvas id="ui"></canvas>
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script>window.UDEUMJI_ART={"bg0": "a/d48b0165b95f1470.jpg", "bg2": "a/aedb0d382ad6b75a.jpg", "bg3": "a/878dba574d1c3d21.jpg", "bg4": "a/09d5da0b52f59979.jpg", "bg1": "a/c1e0438ecf36633d.jpg", "sol": "a/c14eb90c1cb1bf9f.jpg", "sol_surprise": "a/cd21a24c2f6dc35d.jpg", "sol_smile": "a/9cbd24647c4ecfe8.jpg", "sol_sad": "a/d33f48bf96186f9f.jpg", "bandi": "a/483a4f87468337c4.jpg", "bandi_surprise": "a/926cad0695befd92.jpg", "bandi_smug": "a/daedb3c65629a75a.jpg", "bandi_weak": "a/34299ff34fff04f9.jpg", "card2": "a/16b79a36ce428752.jpg", "card3": "a/919eb7bc50f2ecfa.jpg", "card4": "a/658d71fd7e2ecc33.jpg", "card1": "a/f0ca45464fce003d.jpg", "card0": "a/e4e6588a8f8eec6c.jpg", "ending": "a/8a8d1ce6bfc835dc.jpg", "title": "a/410319757142f283.jpg"};</script>
 <script>
 /* ===== 우듬지 — 시뮬레이션 코어 (물리 · 방 데이터) ===== */
@@ -1458,6 +1475,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
     ui: function () { tone(600, 0.04, 'square', 0.04); },
     ok: function () { tone(500, 0.07, 'square', 0.05, 800); }
   };
+  wdVibWrap(SFX,{die:70,acorn:40,spring:15});
+
   var SCALES = [[0, 3, 5, 7, 10], [0, 2, 3, 7, 9], [0, 2, 5, 7, 9], [0, 2, 4, 7, 9], [0, 2, 4, 7, 11], [0, 2, 4, 7, 9]], MROOT = [110, 98, 116.54, 130.81, 146.83, 123.47], BPM = [80, 92, 84, 104, 112, 96];
   var ARP = [0, 2, 4, 2, 1, 3, 4, 2], PROG = [0, 0, 3, 1];
   function hs(x, y) { var n = (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263)) | 0; n = Math.imul(n ^ (n >>> 13), 1274126177); return ((n ^ (n >>> 16)) >>> 0) / 4294967296; }
