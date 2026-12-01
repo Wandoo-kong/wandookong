@@ -414,6 +414,16 @@ addEventListener("pointerdown",function(e){ if(e.isTrusted&&ring){ ring.style.di
 <div id="result" class="overlay" hidden><section class="modal result-modal" role="dialog" aria-modal="true" aria-labelledby="resultTitle"><div class="result-medal" id="resultMedal">✦</div><div class="section-kicker">MATCH RESULT</div><h2 id="resultTitle">대국 종료</h2><p id="resultText" class="intro"></p><div class="buttons"><button id="resultClose">기보 보기</button><button id="resultRematch" class="primary">다시 대국</button></div><button id="resultHome" class="subtle">메인 메뉴로</button></section></div>
 <div id="help" class="overlay" hidden><section class="modal" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal-head"><div><div class="section-kicker">HOW TO PLAY</div><h2 id="helpTitle">오목 게임 방법</h2></div><button id="closeHelp" class="icon-btn" aria-label="닫기">×</button></div><p class="intro">15×15 교차점 위에 흑돌부터 번갈아 둡니다. 가로, 세로, 대각선 중 한 방향으로 돌을 연속 5개 이상 놓으면 승리합니다. 빈 칸이 모두 채워지고 승자가 없다면 무승부입니다.</p><div class="form-block"><span class="form-label">대국 방식</span><p class="intro">AI 대전은 입문, 보통, 고수, 최상급으로 나뉩니다. 온라인은 방장이 흑돌로 시작하고, 재대국 시 색상이 교대됩니다. 로컬 2인은 한 기기에서 번갈아 둡니다.</p></div><div class="form-block"><span class="form-label">조작</span><p class="intro">마우스 또는 터치로 교차점을 선택하세요. 키보드는 오목판에 포커스를 두고 방향키, Enter 또는 Space를 사용합니다. 무르기는 AI 및 로컬에서만 가능합니다. AI/온라인 전적은 현재 브라우저에 저장됩니다.</p></div><p class="note">자유룰: 삼삼, 사사, 장목에 대한 금수 규정은 사용하지 않습니다. P2P 연결은 공개 서버 및 양쪽 네트워크 상태에 따라 제한될 수 있습니다.</p><button id="helpOK" class="primary wide">확인</button></section></div>
 <div id="toast" class="toast" role="status"></div>
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script id="engine" type="text/plain">
 const N=15, DIR=[[1,0],[0,1],[1,1],[1,-1]], WIN=100000000;
 const inside=(x,y)=>x>=0&&x<N&&y>=0&&y<N;
@@ -488,6 +498,8 @@ const canvas=$('board'),ctx=canvas.getContext('2d');let geom={size:0,pad:0,step:
 function uid(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,10)}
 function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').classList.remove('show'),2600)}
 function sound(kind='move'){if(muted)return;try{audio??=new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume().catch(()=>{});const t=audio.currentTime;let freqs=kind==='win'?[440,554,659]:kind==='loss'?[330,247]:[190,780];freqs.forEach((f,i)=>{let o=audio.createOscillator(),g=audio.createGain(),s=t+(kind==='move'?0:i*.09);o.type=kind==='move'?'sine':'triangle';o.frequency.setValueAtTime(f,s);if(kind==='move')o.frequency.exponentialRampToValueAtTime(f*.42,s+.075);g.gain.setValueAtTime(.001,s);g.gain.exponentialRampToValueAtTime(kind==='move'?.12:.07,s+.009);g.gain.exponentialRampToValueAtTime(.001,s+(kind==='move'?.11:.31));o.connect(g);g.connect(audio.destination);o.start(s);o.stop(s+.35)})}catch{}}
+sound=(function(o){return function(kind){if(kind==='win')wdVib(60);else if(kind==='loss')wdVib(90);return o.apply(this,arguments);};})(sound);
+
 function updateSound(){ $('soundBtn').textContent=muted?'♩':'♬';$('soundBtn').setAttribute('aria-pressed',String(!muted));$('soundBtn').title=muted?'소리 켜기':'소리 끄기';}
 function findWin(board,x,y,p){for(const [dx,dy] of DIR){let cells=[[x,y]],i=1;while(inside(x-i*dx,y-i*dy)&&board[at(x-i*dx,y-i*dy)]===p){cells.unshift([x-i*dx,y-i*dy]);i++}i=1;while(inside(x+i*dx,y+i*dy)&&board[at(x+i*dx,y+i*dy)]===p){cells.push([x+i*dx,y+i*dy]);i++}if(cells.length>=5)return cells;}return null;}
 function notation(x,y){return letters[x]+(N-y)}

@@ -549,6 +549,16 @@ html,body{background:radial-gradient(ellipse at 50% 42%,#163e48,#050d14 72%)}
   <div class="foot">EXPEDITION EDITION &nbsp; · &nbsp; 03 &nbsp; / &nbsp; 오프라인 플레이</div>
 </div>
 </div>
+<script>/* wd vibration: 중요한 순간에만. 끄기 = localStorage wd_vib "0" */
+(function(){if(window.wdVib)return;var last=0,padT=-1e9;
+function off(){try{return localStorage.getItem('wd_vib')==='0';}catch(e){return false;}}
+function pad(){try{var a=navigator.getGamepads?navigator.getGamepads():[];for(var i=0;i<a.length;i++){var g=a[i];if(g&&g.connected&&g.vibrationActuator)return g;}}catch(e){}return null;}
+addEventListener('gamepadconnected',function(){padT=performance.now();});
+window.wdVib=function(ms,strong){if(off()||!ms)return;var t=performance.now();if(t-last<150)return;last=t;
+ var g=pad();if(g){try{g.vibrationActuator.playEffect('dual-rumble',{duration:Math.min(ms*2,400),strongMagnitude:strong||Math.min(1,ms/90),weakMagnitude:0.5}).catch(function(){});}catch(e){}return;}
+ try{if(navigator.vibrate&&matchMedia('(pointer:coarse)').matches)navigator.vibrate(ms);}catch(e){}};
+window.wdVibWrap=function(o,map){Object.keys(map).forEach(function(k){var f=o[k];if(typeof f!=='function')return;o[k]=function(){var m=map[k];wdVib(typeof m==='function'?m.apply(this,arguments):m);return f.apply(this,arguments);};});};
+})();</script>
 <script>
 'use strict';
 // ================= 유틸 =================
@@ -806,6 +816,8 @@ function sfx(k){
     case 'join':[392,523,659,784].forEach((f,i)=>tone(f,0.3,'sine',0.1,0,i*0.09));break;
   }
 }
+sfx=(function(o){var M={bite:70,crash:60,hurt:50,whale:50,win:50,thunder:35};return function(k){if(M[k])wdVib(M[k]);return o.apply(this,arguments);};})(sfx);
+
 function bgmInit(){}
 function bgmUpdate(dt){
   let want=null;
