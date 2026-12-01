@@ -10,7 +10,7 @@
 <meta property="og:title" content="완두콩 게임">
 <meta property="og:description" content="설치 없이 바로 하는 브라우저 게임 모음">
 <meta property="og:image" content="https://www.wandookong.com/img/udeumji_hero.webp">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon.png" type="image/png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gothic+A1:wght@400;500;700;800;900&family=Space+Grotesk:wght@500;600&display=swap">
 <style>
@@ -36,7 +36,7 @@ header.top{position:fixed;top:0;left:0;right:0;z-index:30;padding-top:env(safe-a
 header.top.solid{background:rgba(11,13,17,.86);backdrop-filter:blur(14px);border-color:var(--line)}
 header.top .wrap{display:flex;align-items:center;gap:28px;height:64px}
 .logo{display:flex;align-items:center;gap:10px}
-.logo svg{width:34px;height:18px}
+.logo .lg{height:32px;width:auto;display:block}.logo picture{display:block}
 .logo b{font:900 20px/1 var(--sans);letter-spacing:-.02em}
 .logo small{font:600 10px/1 var(--label);letter-spacing:.28em;color:var(--muted);margin-left:2px}
 nav.main{display:flex;gap:22px}
@@ -338,7 +338,7 @@ select.lang option{background:#14171D;color:#F4F2EC}
 
 <header class="top" id="hdr"><div class="wrap">
   <a class="logo" href="#home" aria-label="완두콩 게임 처음으로">
-    <svg viewBox="0 0 34 18" aria-hidden="true"><path d="M1 9 C6 0.5, 28 0.5, 33 9 C28 17.5, 6 17.5, 1 9Z" fill="#3E7D33"/><circle cx="10" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="17" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="24" cy="9" r="3.4" fill="#B9DD8A"/></svg>
+    <picture><source srcset="logo-still.png" media="(prefers-reduced-motion: reduce)"><img class="lg" src="logo.webp" alt="" width="49" height="32"></picture>
     <b>완두콩</b><small>GAMES</small>
   </a>
   <nav class="main" aria-label="사이트 메뉴">
@@ -354,7 +354,7 @@ select.lang option{background:#14171D;color:#F4F2EC}
 
 <footer><div class="wrap">
   <div>
-    <a class="logo" href="#home"><svg viewBox="0 0 34 18" aria-hidden="true" style="width:34px;height:18px"><path d="M1 9 C6 0.5, 28 0.5, 33 9 C28 17.5, 6 17.5, 1 9Z" fill="#3E7D33"/><circle cx="10" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="17" cy="9" r="3.4" fill="#B9DD8A"/><circle cx="24" cy="9" r="3.4" fill="#B9DD8A"/></svg><b>완두콩</b><small>GAMES</small></a>
+    <a class="logo" href="#home"><img class="lg" src="logo-still.png" alt="" width="49" height="32"><b>완두콩</b><small>GAMES</small></a>
     <p data-t="한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.">한 사람이 만드는 작은 브라우저 게임들. 폰과 컴퓨터에서 바로 하고, 진행은 각자 브라우저에 저장돼요.</p>
   </div>
   <div><h4 data-t="둘러보기">둘러보기</h4><ul><li><a href="#home" data-t="모든 게임">모든 게임</a></li><li><a href="#online" data-t="온라인으로 같이 하기">온라인으로 같이 하기</a></li><li><a href="#news" data-t="소식">소식</a></li><li><a href="#about" data-t="소개">소개</a></li></ul></div>
