@@ -5,24 +5,37 @@ if(AN&&AD){var oc=AN.prototype.connect;AN.prototype.connect=function(d){if(d ins
 var HM=window.HTMLMediaElement;if(HM){var dv=Object.getOwnPropertyDescriptor(HM.prototype,'volume');if(dv&&dv.set){Object.defineProperty(HM.prototype,'volume',{configurable:true,get:function(){return this.__wdb!=null?this.__wdb:dv.get.call(this);},set:function(x){this.__wdb=x;if(M.indexOf(this)<0)M.push(this);dv.set.call(this,Math.max(0,Math.min(1,x*V)));}});
 var op=HM.prototype.play;HM.prototype.play=function(){if(this.__wdb==null)this.__wdb=dv.get.call(this);if(M.indexOf(this)<0)M.push(this);dv.set.call(this,Math.max(0,Math.min(1,this.__wdb*V)));return op.apply(this,arguments);};
 function setV(n){V=n;G.forEach(function(g){try{g.gain.value=V;}catch(e){}});M.forEach(function(m){try{dv.set.call(m,Math.max(0,Math.min(1,(m.__wdb==null?1:m.__wdb)*V)));}catch(e){}});}
-addEventListener('message',function(e){if(e.data&&typeof e.data.wdVol==='number')setV(e.data.wdVol);});}}})();</script><script>/* arcade hub: route fullscreen to the hub's player so the exit dialog stays visible */
+addEventListener('message',function(e){if(e.data&&typeof e.data.wdVol==='number')setV(e.data.wdVol);});}}})();</script><script>/* site: a game (a canvas-drawn fullscreen button sets window.__wdFsIntent=Date.now() first) */
+/* site: a game can't force fullscreen by itself; only a fullscreen button (or the site's settings panel) turns it on */
 (function(){
+  var RX=/전체\s*화면|풀\s*스크린|full\s*-?screen|⛶|⤢/i;
+  function looksFs(el){ for(var i=0; el&&i<6; i++, el=el.parentElement){ try{
+      var a=el.getAttribute? [el.id, (typeof el.className==='string'?el.className:''), el.getAttribute('aria-label'), el.getAttribute('title')].join(' ') : '';
+      if(RX.test(a)) return true;
+      var tx=el.textContent||''; if(tx.length<=24 && RX.test(tx)) return true;
+    }catch(e){} } return false; }
   function patch(w){ try{
     var T=window.top; if(!T||T===w) return;
-    var target=T.document.documentElement; if(!target||!target.requestFullscreen) return;
-    var EP=w.Element.prototype, D=w.document;
+    var TD=T.document, target=TD.documentElement; if(!target) return;
+    var EP=w.Element.prototype, D=w.document, last={el:null,t:0};
+    ['pointerdown','mousedown','touchstart','pointerup','touchend','click'].forEach(function(n){ D.addEventListener(n,function(e){ last={el:e.target,t:Date.now()}; },true); });
+    D.addEventListener('keydown',function(e){ if(e.key==='f'||e.key==='F') w.__wdFsIntent=Date.now(); },true);
+    var req=target.requestFullscreen||target.webkitRequestFullscreen, ex=TD.exitFullscreen||TD.webkitExitFullscreen;
+    var isFs=function(){ return !!(TD.fullscreenElement||TD.webkitFullscreenElement); };
     ['requestFullscreen','webkitRequestFullscreen','webkitRequestFullScreen','mozRequestFullScreen'].forEach(function(n){
-      if(EP[n]) EP[n]=function(o){ return T.document.fullscreenElement? Promise.resolve() : target.requestFullscreen(o); };
+      if(EP[n]) EP[n]=function(o){ if(isFs()) return Promise.resolve();
+        if(req && ((last.el && Date.now()-last.t<1500 && looksFs(last.el)) || Date.now()-(w.__wdFsIntent||0)<1500)){ try{ var r=req.call(target,o); if(r&&r.catch) r.catch(function(){}); return Promise.resolve(); }catch(e){} }
+        return Promise.resolve(); };
     });
     ['exitFullscreen','webkitExitFullscreen','mozCancelFullScreen'].forEach(function(n){
-      if(D[n]) D[n]=function(){ return Promise.resolve(); }; /* 전체화면은 늘 켜 둬요 */
+      if(D[n]) D[n]=function(){ try{ if(isFs()&&ex){ var r=ex.call(TD); if(r&&r.catch) r.catch(function(){}); } }catch(e){} return Promise.resolve(); };
     });
     ['fullscreenElement','webkitFullscreenElement','mozFullScreenElement'].forEach(function(n){
-      try{ Object.defineProperty(D,n,{configurable:true,get:function(){ return T.document.fullscreenElement? D.documentElement:null; }}); }catch(e){}
+      try{ Object.defineProperty(D,n,{configurable:true,get:function(){ return isFs()? D.documentElement:null; }}); }catch(e){}
     });
-    var relay=function(){ if(!D.defaultView){ T.document.removeEventListener('fullscreenchange',relay); return; }
+    var relay=function(){ if(!D.defaultView){ TD.removeEventListener('fullscreenchange',relay); return; }
       try{ D.dispatchEvent(new w.Event('fullscreenchange')); D.dispatchEvent(new w.Event('webkitfullscreenchange')); }catch(e){} };
-    T.document.addEventListener('fullscreenchange',relay);
+    TD.addEventListener('fullscreenchange',relay);
     D.addEventListener('load',function(e){ var t=e.target; if(t&&t.tagName==='IFRAME'&&t.contentWindow) patch(t.contentWindow); },true);
   }catch(e){} }
   patch(window);
