@@ -1411,7 +1411,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
     latch = {};
     var x = ((k.ArrowRight || k.KeyD) ? 1 : 0) - ((k.ArrowLeft || k.KeyA) ? 1 : 0);
     var y = ((k.ArrowDown || k.KeyS) ? 1 : 0) - ((k.ArrowUp || k.KeyW) ? 1 : 0);
-    var j = !!(k.KeyC || k.Space || k.KeyK), d = !!(k.KeyX || k.ShiftLeft || k.KeyJ), g = !!(k.KeyZ || k.KeyV || k.KeyL), start = !!k.Escape, enter = !!k.Enter;
+    var j = !!(k.KeyC || k.Space || k.KeyK), d = !!(k.KeyX || k.KeyJ), g = !!(k.ShiftLeft || k.ShiftRight || k.KeyZ || k.KeyV || k.KeyL), start = !!k.Escape, enter = !!k.Enter;
     var pd = padState();
     if (pd) { if (pd.any) { dev = 'pad'; audioInit(); } x = x || pd.x; y = y || pd.y; j = j || pd.j; d = d || pd.d; g = g || pd.g; start = start || pd.start; }
     if (tch.joy) { x = x || tch.jx; y = y || tch.jy; }
@@ -1419,7 +1419,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
     return { x: x, y: y, j: j, d: d, g: g, start: start, enter: enter };
   }
   var NAMES = {
-    kb: { move: '← →', jump: 'Space/C', dash: 'X', grab: 'Z' },
+    kb: { move: '← →', jump: 'Space/C', dash: 'X', grab: 'Shift' },
     pad: { move: '스틱', jump: 'A', dash: 'X', grab: 'RT' },
     touch: { move: '왼쪽 패드', jump: '[점프]', dash: '[대시]', grab: '[잡기]' }
   };
@@ -2015,6 +2015,8 @@ if (typeof module !== 'undefined') module.exports = CORE;
     var t = gt, i;
     artOn = artBack(bright && mode === 'ending' ? 'ending' : 'title', 0.5, 0.5);
     if (artOn) { ctx.clearRect(0, 0, VW, VH); return; }
+    /* 2026-12-03: 그림이 아직 안 불러와졌을 때 옛 도트 그림 대신 어두운 화면만 */
+    ctx.fillStyle = bright ? '#14241a' : '#0c0a16'; ctx.fillRect(0, 0, VW, VH); return;
     drawBG(3, 0, 0, t, 2);
     ctx.fillStyle = bright ? '#2c5a3a' : '#171230';
     ctx.beginPath(); ctx.moveTo(118, 180); ctx.lineTo(146, 70); ctx.lineTo(176, 70); ctx.lineTo(206, 180); ctx.fill();
@@ -2158,7 +2160,7 @@ if (typeof module !== 'undefined') module.exports = CORE;
       txt('우듬지', 160, 46, 30, '#fff', 'center', true);
       txt('천 년 나무의 꼭대기로', 160, 72, 7.5, '#e9ff7a', 'center', false);
       if (allStars() > 0) txt('★ ' + allStars() + ' / ' + (ch6Open() ? 18 : 15), 160, 86, 6.5, '#f7d354', 'center', true);
-      txt(dev === 'kb' ? '이동 ←→   점프 Space·C   대시 X   잡기 Z   멈춤 Esc   선택 Enter' : dev === 'pad' ? '이동 스틱   점프 A   대시 X   잡기 RT/RB   멈춤 Start' : '화면을 눌러 고르세요 · 컨트롤러를 연결하면 함께 쓸 수 있어요', 160, 172, 5.4, '#d8d4c8', 'center', false, 0.85);
+      txt(dev === 'kb' ? '이동 ←→   점프 Space·C   대시 X   잡기 Shift·Z   멈춤 Esc   선택 Enter' : dev === 'pad' ? '이동 스틱   점프 A   대시 X   잡기 RT/RB   멈춤 Start' : '화면을 눌러 고르세요 · 컨트롤러를 연결하면 함께 쓸 수 있어요', 160, 172, 5.4, '#d8d4c8', 'center', false, 0.85);
     } else if (mode === 'ending') {
       drawTitleScene(true);
       if (artOn) { rect(0, 14, VW, 46, 'rgba(6,5,12,0.42)'); rect(98, 82, 124, 58, 'rgba(6,5,12,0.5)'); }
