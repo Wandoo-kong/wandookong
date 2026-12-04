@@ -451,7 +451,7 @@ function pollInput(){const h={};let x=0,y=0;for(const k in kd){if(!keys[k])keys[
   x+=gx;y+=gy;h.jump=h.jump||b(0);h.s1=h.s1||b(2)||b(7);h.s2=h.s2||b(5);h.s3=h.s3||b(1);h.s4=h.s4||b(6);h.use=h.use||b(3);h.equip=h.equip||b(4);h.pause=h.pause||b(9)||b(8);h.ok=h.ok||b(0);h.back=h.back||b(1);}
  for(const id in touches){const t=touches[id];if(t.role==='stick'){const dx=(t.x-t.sx)/26,dy=(t.y-t.sy)/26;x+=clamp(dx,-1,1);if(Math.abs(dy)>.55)y+=clamp(dy,-1,1);}else if(t.role!=='none')h[t.role]=true;}
  for(const k in kd){if(keys[k]===2)keys[k]=false;delete kd[k];}for(const k in tl){h[k]=true;delete tl[k];}
- ax=clamp(x,-1,1);ay=clamp(y,-1,1);if(Math.abs(ax)<.2)ax=0;h.left=ax<-.5;h.right=ax>.5;h.up=ay<-.5;h.down=ay>.5;
+ ax=clamp(x,-1,1);ay=clamp(y,-1,1);if(Math.abs(ax)<.2)ax=0;else ax=ax<0?-1:1;h.left=ax<-.5;h.right=ax>.5;h.up=ay<-.5;h.down=ay>.5;
  for(const a of ACTS){const v=!!h[a];if(v&&!prevH[a])P[a]=true;H[a]=v;prevH[a]=v;}menuRepeat();}
 function clearP(){for(const a of ACTS)P[a]=false;}
 function rumble(ms,s){try{if(lastDev==='pad'&&padRef&&padRef.vibrationActuator)padRef.vibrationActuator.playEffect('dual-rumble',{duration:ms,strongMagnitude:s,weakMagnitude:s*.6});else if(lastDev==='touch'&&navigator.vibrate&&s>.5)navigator.vibrate(ms/3);}catch(e){}}
