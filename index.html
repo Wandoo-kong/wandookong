@@ -371,7 +371,7 @@ select.lang option{background:#14171D;color:#F4F2EC}
 /* ===== 2026-12-07 새 디자인: 흰 바탕 + 장르 먼저 + 게임팩 ===== */
 :root{--bg:#FFFFFF;--panel:#F6F4F0;--panel2:#ECE9E3;--line:rgba(17,17,19,.1);--ink:#111113;--muted:#66635c;--dim:#9a978f;--pea:#2F9E57;--gold:#B7791F;color-scheme:light}
 header.top,header.top.solid{background:rgba(255,255,255,.94);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.btn{background:#111113;color:#fff}
+.btn{background:#2F9E57;color:#fff}
 .btn.glass{background:#fff;color:#111113;border:1px solid var(--line);backdrop-filter:none}.btn.glass:hover{background:#F6F4F0}
 .post:hover{border-color:rgba(17,17,19,.25)}
 .post .k b{color:#fff}
@@ -434,11 +434,11 @@ select.lang option{background:#fff;color:#111}
 @keyframes pboot{0%{opacity:.95;clip-path:inset(49% 0 49% 0)}40%{opacity:.8;clip-path:inset(0)}100%{opacity:0}}
 .pinfo .no{font:700 11px var(--label);letter-spacing:.2em;color:var(--dim);display:flex;gap:8px;align-items:center}.pinfo .no i{width:10px;height:10px;border-radius:3px;background:var(--c)}
 .pinfo h1{font:900 clamp(30px,3.4vw,46px)/1.08 var(--sans);letter-spacing:-.045em;margin:8px 0}
-.pinfo .ds{font:600 16px/1.6 var(--sans);margin:0}
-.pinfo .ab{margin:8px 0 0;font-size:14px;color:var(--muted);line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.pinfo .ds{font:700 16px/1.6 var(--sans);margin:0;color:#111113}
+.pinfo .ab{margin:8px 0 0;font-size:14.5px;color:#34322e;line-height:1.7;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .pinfo .facts{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 16px}
 .pinfo .acts{display:flex;gap:8px;align-items:center}
-.pinfo .acts .pplay{flex:1;justify-content:center;height:54px;border-radius:14px;font-size:17px}
+.pinfo .acts .pplay{flex:1;justify-content:center;height:54px;border-radius:14px;font-size:17px;background:var(--c);color:#fff;box-shadow:0 10px 22px -12px var(--c)}.pinfo .acts .pplay:hover{filter:brightness(1.06)}.pv[data-k=puzzle] .pplay{color:#3a2a06}
 .pinfo .acts .btn.glass{height:54px;border-radius:14px}
 .pinfo .wipn{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--muted);font-size:14px}
 .pinfo .anim{animation:pin .4s cubic-bezier(.2,.8,.2,1)}@keyframes pin{from{opacity:0;transform:translateY(8px)}}
@@ -449,11 +449,11 @@ select.lang option{background:#fff;color:#111}
 .pk .w{position:absolute;left:14%;top:32.6%;width:72%;height:36.6%;overflow:hidden;background:#0d0d10;border-radius:2px}
 .pk .w img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .pk .w::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 35%)}
-.pk .no{position:absolute;left:48%;top:5.2%;font:700 calc(var(--W)*.034) var(--label);letter-spacing:.16em;color:#fff;opacity:.85}
-.pk .tx{position:absolute;left:14%;right:14%;top:71%;color:#fff;pointer-events:none}
+.pk .no{position:absolute;left:48%;top:5.2%;font:700 calc(var(--W)*.034) var(--label);letter-spacing:.16em;color:rgba(17,17,19,.7)}
+.pk .tx{position:absolute;left:14%;right:14%;top:71%;color:rgba(17,17,19,.86);pointer-events:none;-webkit-font-smoothing:antialiased}
 .pk .tx b{display:block;font:900 calc(var(--W)*.072)/1.15 var(--sans);letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk .tx p{margin:3px 0 0;font:600 calc(var(--W)*.039)/1.4 var(--sans);opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pk[data-k=puzzle] .tx,.pk[data-k=puzzle] .no{color:#2a2110}
+.pk .tx p{margin:3px 0 0;font:700 calc(var(--W)*.039)/1.4 var(--sans);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
 .pk.wip .w img{filter:grayscale(1) brightness(.6)}
 .pk.ins{animation:pins .9s cubic-bezier(.5,0,.3,1) forwards;z-index:400!important}
 @keyframes pins{0%{translate:0 0;scale:1;opacity:1}25%{translate:0 12px;scale:1.03;opacity:1}100%{translate:0 calc(var(--W)*-1.1);scale:.35;opacity:0}}
@@ -743,15 +743,13 @@ function home(){
   const tiles=GEN.filter(k=>GAMES.some(g=>g.cat===k)).map(k=>{const L=GAMES.filter(g=>g.cat===k);
     return '<a class="gt" href="#c-'+k+'" style="--c:'+PCOL[k]+'"><span class="en">'+GEN_EN[k]+'</span><b>'+esc(catName(k))+'</b><span class="ct">'+L.length+T("개")+'</span><div class="fan">'+L.slice(0,3).map(mini).join("")+'</div></a>';}).join("");
   return '<div class="wrap nh"><div class="h2"><h1>'+T("어떤 게임 할래요?")+'</h1><small>CHOOSE A GENRE</small></div><div class="gen">'+tiles+'</div>'
-   +'<section class="blk"><div class="blk-h"><div><h2>'+T("이달의 게임")+'</h2></div></div><div class="mnews">'
-   +MONTH.filter(([id])=>byId[id]).map(([id,k])=>{const g=byId[id];return '<a href="#c-'+g.cat+'-'+id+'"><img src="'+g.card+'" alt="" loading="lazy"><span><small>'+T(k)+'</small><b>'+esc(gT(g,"title"))+'</b></span></a>';}).join("")+'</div></section>'
    +'<section class="blk"><div class="blk-h"><div><h2>'+T("소식")+'</h2><p>'+T("새 게임과 업데이트")+'</p></div><a class="more" href="#news">'+T("전체 보기 →")+'</a></div>'+newsCards(NEWS)+'</section></div>';
 }
 let PK={k:null,L:[],i:0,pks:[]};
 function packView(k,id){
   const L=GAMES.filter(g=>g.cat===k);if(!L.length)return null;
   PK={k:k,L:L,i:Math.max(0,L.findIndex(g=>g.id===id)),pks:[]};
-  return '<div class="wrap pv" style="--c:'+PCOL[k]+'"><div class="pbar"><a class="pback" href="#home">‹ '+T("장르")+'</a><div class="ptabs">'
+  return '<div class="wrap pv" data-k="'+k+'" style="--c:'+PCOL[k]+'"><div class="pbar"><a class="pback" href="#home">‹ '+T("장르")+'</a><div class="ptabs">'
    +GEN.filter(x=>GAMES.some(g=>g.cat===x)).map(x=>'<a href="#c-'+x+'" class="'+(x===k?"on":"")+'">'+esc(catName(x))+'</a>').join("")+'</div><span class="pcnt" id="pcnt"></span></div>'
    +'<section class="ptop"><div class="pscr" id="pscr"><img id="pimg" alt=""><video id="pvid" muted playsinline loop autoplay></video></div><div class="pinfo" id="pinfo"></div></section>'
    +'<div class="pstage" id="pstage"><div id="ptrack">'+L.map((g,j)=>'<div class="pk'+(WIP(g)?" wip":"")+'" data-j="'+j+'" data-k="'+k+'"><div class="w"><img src="'+g.card+'" alt="" draggable="false"></div><img class="art" src="img/art/pack_'+k+'.webp" alt="" draggable="false"><span class="no">NO.'+gNo(g)+'</span><div class="tx"><b>'+esc(gT(g,"title"))+'</b><p>'+esc(gT(g,"desc"))+'</p></div></div>').join("")
