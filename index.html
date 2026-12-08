@@ -443,7 +443,7 @@ select.lang option{background:#fff;color:#111}
 .pinfo .acts .btn.glass{height:54px;border-radius:14px}
 .pinfo .wipn{margin:14px 0 0;padding:12px 14px;border-radius:12px;background:var(--panel);color:var(--muted);font-size:14px}
 .pinfo .anim{animation:pin .4s cubic-bezier(.2,.8,.2,1)}@keyframes pin{from{opacity:0;transform:translateY(8px)}}
-.pstage{--W:232px;position:relative;height:calc(var(--W)*1.279 + 70px);margin:6px -20px 0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.pstage{--W:232px;position:relative;isolation:isolate;height:calc(var(--W)*1.279 + 70px);margin:6px -20px 0;overflow:hidden;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .pstage::before{content:"";position:absolute;left:50%;bottom:30px;width:min(900px,100%);height:70%;translate:-50% 0;background:radial-gradient(50% 60% at 50% 100%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
 .pk{position:absolute;left:50%;bottom:34px;width:var(--W);margin-left:calc(var(--W)/-2);aspect-ratio:520/665;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;cursor:pointer}
 .pk .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
