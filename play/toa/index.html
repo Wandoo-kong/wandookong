@@ -535,7 +535,7 @@ addEventListener("pointerdown",function(e){ if(e.isTrusted&&ring){ ring.style.di
  .tab-btn { flex: 1; background: transparent; border: none; color: #555; font-size: 14px; font-weight: 600; cursor: pointer; transition: 0.2s; }
  .tab-btn.active { color: var(--text-title); border-top: 2px solid var(--text-title); }
 
- @media (max-width: 900px) {
+ @media (max-width: 900px), (max-height: 500px) and (max-width: 1100px) {
  body { position: fixed; width: 100%; height: 100%; }
  header #ui-class-info { display: none; } /* 모바일에선 좌측 직업/난이도만 숨김 */
  header { padding: 12px 15px; }
