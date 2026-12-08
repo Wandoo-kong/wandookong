@@ -446,17 +446,15 @@ select.lang option{background:#fff;color:#111}
 .pstage::before{content:"";position:absolute;left:50%;bottom:30px;width:min(900px,100%);height:70%;translate:-50% 0;background:radial-gradient(50% 60% at 50% 100%,color-mix(in srgb,var(--c) 22%,transparent),transparent 70%);pointer-events:none}
 .pk{position:absolute;left:50%;bottom:34px;width:var(--W);margin-left:calc(var(--W)/-2);aspect-ratio:520/665;transition:transform .5s cubic-bezier(.2,.8,.2,1),opacity .4s,filter .4s;cursor:pointer}
 .pk .art{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-.pk .w{position:absolute;left:14%;top:32.6%;width:72%;height:36.6%;overflow:hidden;background:#0d0d10;border-radius:2px}
+.pk .lb{position:absolute;left:11.5%;right:11.5%;top:21%;bottom:13.2%;display:flex;flex-direction:column;padding:calc(var(--W)*.04) calc(var(--W)*.036) calc(var(--W)*.03);background:linear-gradient(180deg,#FBF9F4,#F1EDE3);border-radius:calc(var(--W)*.024);box-shadow:inset 0 0 0 1px rgba(0,0,0,.08),0 1px 0 rgba(255,255,255,.4),0 2px 4px rgba(0,0,0,.2);overflow:hidden;-webkit-font-smoothing:antialiased}
+.pk .lb::before{content:"";position:absolute;left:0;right:0;top:0;height:calc(var(--W)*.016);background:var(--pc)}
+.pk .lh{display:flex;justify-content:space-between;align-items:center;margin:calc(var(--W)*.012) 0 calc(var(--W)*.026);font:700 calc(var(--W)*.035)/1 var(--label);letter-spacing:.14em;color:#6a665e}
+.pk .lh i{font-style:normal;color:#141416}
+.pk .w{position:relative;flex:none;aspect-ratio:16/9;overflow:hidden;background:#0d0d10;border-radius:calc(var(--W)*.012);box-shadow:0 0 0 1px rgba(0,0,0,.3)}
 .pk .w img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.pk .w::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.2) 0,rgba(255,255,255,0) 35%)}
-.pk .no{position:absolute;left:48%;top:5.2%;font:700 calc(var(--W)*.034) var(--label);letter-spacing:.16em;color:rgba(17,17,19,.7)}
-.pk .tx{position:absolute;inset:0;pointer-events:none;-webkit-font-smoothing:antialiased}
-.pk .tx b{position:absolute;left:10%;right:10%;top:13.5%;height:14.5%;display:flex!important;align-items:center;padding:0 7%;background:#FBFAF7;border-radius:calc(var(--W)*.02);box-shadow:inset 0 0 0 1px rgba(0,0,0,.06),0 1px 2px rgba(0,0,0,.12);color:#16161a;font:900 calc(var(--W)*.068)/1 var(--sans)!important;letter-spacing:-.035em}
-.pk .tx b::before{content:"";flex:none;width:calc(var(--W)*.03);height:calc(var(--W)*.03);border-radius:2px;background:var(--pc);margin-right:calc(var(--W)*.03)}
-.pk .tx p{position:absolute;left:14%;right:14%;top:72%;height:12.5%;margin:0!important;display:flex!important;align-items:center;padding:0 5%;background:rgba(251,250,247,.92);border-radius:calc(var(--W)*.015);color:#3a3833;font:700 calc(var(--W)*.033)/1.35 var(--sans)!important;opacity:1!important;-webkit-line-clamp:unset!important;overflow:hidden}
-.pk .tx p span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pk .tx b{display:block;font:900 calc(var(--W)*.072)/1.15 var(--sans);letter-spacing:-.035em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pk .tx p{margin:3px 0 0;font:700 calc(var(--W)*.039)/1.4 var(--sans);opacity:.8;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pk .w::after{content:"";position:absolute;inset:0;background:linear-gradient(160deg,rgba(255,255,255,.18) 0,rgba(255,255,255,0) 35%)}
+.pk .nm{display:block;margin-top:calc(var(--W)*.04);font:900 calc(var(--W)*.084)/1.15 var(--sans);letter-spacing:-.04em;color:#141416;white-space:nowrap;overflow:hidden}
+.pk .lb p{margin:calc(var(--W)*.014) 0 0;font:600 calc(var(--W)*.044)/1.42 var(--sans);color:#4a4740;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
 
 .pk.wip .w img{filter:grayscale(1) brightness(.6)}
 .pk.ins{animation:pins .9s cubic-bezier(.5,0,.3,1) forwards;z-index:400!important}
@@ -756,7 +754,7 @@ function packView(k,id){
   return '<div class="wrap pv" data-k="'+k+'" style="--c:'+PCOL[k]+'"><div class="pbar"><a class="pback" href="#home">‹ '+T("장르")+'</a><div class="ptabs">'
    +GEN.filter(x=>GAMES.some(g=>g.cat===x)).map(x=>'<a href="#c-'+x+'" class="'+(x===k?"on":"")+'">'+esc(catName(x))+'</a>').join("")+'</div><span class="pcnt" id="pcnt"></span></div>'
    +'<section class="ptop"><div class="pscr" id="pscr"><img id="pimg" alt=""><video id="pvid" muted playsinline loop autoplay></video></div><div class="pinfo" id="pinfo"></div></section>'
-   +'<div class="pstage" id="pstage"><div id="ptrack">'+L.map((g,j)=>'<div class="pk'+(WIP(g)?" wip":"")+'" data-j="'+j+'" data-k="'+k+'"><div class="w"><img src="'+g.card+'" alt="" draggable="false"></div><img class="art" src="img/art/pack_'+k+'.webp" alt="" draggable="false"><span class="no">NO.'+gNo(g)+'</span><div class="tx" style="--pc:'+PCOL[k]+'"><b><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(gT(g,"title"))+'</span></b><p><span>'+esc(gT(g,"desc"))+'</span></p></div></div>').join("")
+   +'<div class="pstage" id="pstage"><div id="ptrack">'+L.map((g,j)=>'<div class="pk'+(WIP(g)?" wip":"")+'" data-j="'+j+'" data-k="'+k+'"><img class="art" src="img/art/pack_'+k+'.webp" alt="" draggable="false"><div class="lb" style="--pc:'+PCOL[k]+'"><div class="lh"><span>'+GEN_EN[k]+'</span><i>NO.'+gNo(g)+'</i></div><div class="w"><img src="'+g.card+'" alt="" draggable="false"></div><b class="nm">'+esc(gT(g,"title"))+'</b><p>'+esc(gT(g,"desc"))+'</p></div></div>').join("")
    +'</div><button class="par l" id="ppl" aria-label="'+T("이전")+'">‹</button><button class="par r" id="pnr" aria-label="'+T("다음")+'">›</button></div>'
    +'<div class="pdots" id="pdots">'+L.map(()=>'<i></i>').join("")+'</div></div>';
 }
@@ -781,11 +779,12 @@ function pLay(first){const w=PK.pks[0]?PK.pks[0].offsetWidth:232,narrow=innerWid
   $("#pcnt").textContent=String(PK.i+1).padStart(2,"0")+" / "+String(PK.L.length).padStart(2,"0");
   const g=PK.L[PK.i];pInfo(g);try{history.replaceState(null,"","#c-"+PK.k+"-"+g.id);}catch(e){}
 }
+function pFit(){document.querySelectorAll('#ptrack .nm').forEach(n=>{n.style.fontSize='';let f=parseFloat(getComputedStyle(n).fontSize),m=f*.55;while(n.scrollWidth>n.clientWidth+1&&f>m){f-=.5;n.style.fontSize=f+'px';}});}
 function pGo(j){j=Math.max(0,Math.min(PK.L.length-1,j));if(j===PK.i)return;PK.i=j;pLay();}
 function pInsert(){const g=PK.L[PK.i],p=PK.pks[PK.i];if(!g||WIP(g)||p.classList.contains("ins"))return;
   p.classList.add("ins");setTimeout(()=>{const s=$("#pscr");if(s){s.classList.remove("boot");void s.offsetWidth;s.classList.add("boot");}},700);
   setTimeout(()=>{p.classList.remove("ins");openGame(g.id);},950);}
-function startPacks(){pShown=null;PK.pks=[...document.querySelectorAll("#ptrack .pk")];
+function startPacks(){pShown=null;PK.pks=[...document.querySelectorAll("#ptrack .pk")];pFit();if(document.fonts)document.fonts.ready.then(pFit);
   PK.pks.forEach((p,j)=>{p.style.transform="translateX("+((j-PK.i)*60+400)+"px) scale(.8)";p.style.opacity=0;});
   requestAnimationFrame(()=>requestAnimationFrame(()=>pLay(true)));
   $("#ppl").onclick=()=>pGo(PK.i-1);$("#pnr").onclick=()=>pGo(PK.i+1);
@@ -797,7 +796,7 @@ function startPacks(){pShown=null;PK.pks=[...document.querySelectorAll("#ptrack 
 }
 addEventListener("keydown",e=>{if(current||!$("#pstage")||/INPUT|SELECT|TEXTAREA/.test((e.target.tagName||"")))return;
   if(e.key==="ArrowRight")pGo(PK.i+1);else if(e.key==="ArrowLeft")pGo(PK.i-1);});
-addEventListener("resize",()=>{if($("#pstage")&&PK.pks.length)pLay();});
+addEventListener("resize",()=>{if($("#pstage")&&PK.pks.length){pFit();pLay();}});
 function newsCards(arr){return '<div class="news">'+arr.map(x=>{const g=byId[x.g];const tt=LANG==="ko"?x.t:gT(g,"title"),pp=LANG==="ko"?x.p:gT(g,"desc");return '<a class="post" href="#g-'+x.g+'"><div class="im">'+(g.hero?'<img src="'+g.hero+'" alt="" loading="lazy">':tcard(g))+'</div><div class="in"><div class="k"><b class="'+(x.k==="신작"?"":"up")+'">'+T(x.k)+'</b>'+x.d+'</div><h3>'+esc(tt)+'</h3><p>'+esc(pp)+'</p></div></a>';}).join("")+'</div>';}
 
 let hi=0,ht=null,paused=false;
