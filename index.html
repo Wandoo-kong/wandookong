@@ -870,7 +870,7 @@ function bindPlay(){
   document.querySelectorAll("[data-share]").forEach(b=>b.onclick=()=>share(byId[b.dataset.share]));
 }
 function share(g){
-  const url=location.origin+location.pathname+"#g-"+g.id, text="「"+gT(g,"title")+"」 "+T("같이 해 볼래?")+" "+gT(g,"desc");
+  const url=location.origin+"/"+(LANG==="ko"?"":LANG+"/")+"game/"+g.id+"/", text="「"+gT(g,"title")+"」 "+T("같이 해 볼래?")+" "+gT(g,"desc");
   if(navigator.share){navigator.share({title:gT(g,"title"),text,url}).catch(()=>{});return;}
   (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(()=>toast(T("링크를 복사했어요. 친구에게 붙여 넣어 보내 주세요.")),()=>toast(url));
 }
