@@ -1746,7 +1746,7 @@ drawTitle=function(t){
   // 절전귀
   const A=TB.rooms[gd.from??0],B=TB.rooms[gd.r];const ax=HX+A.i*RW+RW/2,ay=HY+(1-A.f)*RH+RH/2,bx=HX+B.i*RW+RW/2,by=HY+(1-B.f)*RH+RH/2;const e=u<.7?u/.7:1;const ee=e*e*(3-2*e);
   const gx=ax+(bx-ax)*ee-7,gy=ay+(by-ay)*ee-10+Math.sin(t*4)*1.2;
-  if(typeof SPR!=='undefined'&&SPR.g){c.globalAlpha=.92;c.drawImage(SPR.g[Math.floor(t*3)%2],Math.round(gx),Math.round(gy));c.globalAlpha=1;}
+  if(typeof SPR!=='undefined'&&SPR.g){c.globalAlpha=.92;const gi=SPR.g[Math.floor(t*3)%2];if(gi)c.drawImage(gi,Math.round(gx),Math.round(gy));c.globalAlpha=1;}
   // 딸깍 글자
   TB.pops=TB.pops.filter(p=>t-p.t<1.2);c.font='bold 8px sans-serif';c.textAlign='center';
   for(const p of TB.pops){const a=1-(t-p.t)/1.2;c.globalAlpha=a;c.fillStyle=p.on?'#ffe27a':'#a9c8ff';c.fillText(p.s,p.x,p.y-(t-p.t)*10);}c.globalAlpha=1;
